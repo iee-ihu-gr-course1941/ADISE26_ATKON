@@ -4,12 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quoridor - Login &amp; Register</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/index.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 </head>
 <body>
     <main class="auth-container">
-        <h1>Quoridor</h1>
+        <div class="brand-header">
+            <h1>Quoridor</h1>
+            <p class="brand-subtitle">Strategy Board Game</p>
+        </div>
 
         <div class="auth-tabs">
             <button type="button" class="tab-btn active" data-target="#login-form">Login</button>
@@ -18,32 +24,30 @@
 
         <p id="auth-error" class="error-msg" role="alert"></p>
 
-        <!-- Login Form -->
         <form id="login-form" class="auth-form">
             <div class="form-group">
                 <label for="login-username">Username</label>
-                <input type="text" id="login-username" name="username" required autocomplete="username">
+                <input type="text" id="login-username" name="username" placeholder="Enter your username" required autocomplete="username">
             </div>
 
             <div class="form-group">
                 <label for="login-password">Password</label>
-                <input type="password" id="login-password" name="password" required autocomplete="current-password">
+                <input type="password" id="login-password" name="password" placeholder="Enter your password" required autocomplete="current-password">
             </div>
 
             <button type="submit">Log In</button>
         </form>
 
-        <!-- Register Form -->
         <form id="register-form" class="auth-form" style="display: none;">
             <div class="form-group">
                 <label for="register-username">Username</label>
-                <input type="text" id="register-username" name="username" minlength="3" maxlength="30" pattern="[a-zA-Z0-9_]{3,30}" required autocomplete="username">
+                <input type="text" id="register-username" name="username" placeholder="Choose a username" minlength="3" maxlength="30" pattern="[a-zA-Z0-9_]{3,30}" required autocomplete="username">
                 <small>3–30 characters (letters, numbers, underscores)</small>
             </div>
 
             <div class="form-group">
                 <label for="register-password">Password</label>
-                <input type="password" id="register-password" name="password" minlength="6" required autocomplete="new-password">
+                <input type="password" id="register-password" name="password" placeholder="Create a password" minlength="6" required autocomplete="new-password">
                 <small>At least 6 characters</small>
             </div>
 
