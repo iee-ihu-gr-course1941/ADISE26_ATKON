@@ -1,0 +1,111 @@
+:root {
+    --bg-main: #141210;
+    --bg-card: #1e1b17;
+    --bg-elevated: #27221c;
+    --wood-frame: #3a291b;
+    --wood-cell: #563e2a;
+    --wood-groove: #241910;
+    --border-subtle: #332c24;
+    --accent: #d49b54;
+    --accent-hover: #e3ad68;
+    --text-primary: #f4efe8;
+    --text-muted: #9b9184;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', sans-serif;
+    color: var(--text-primary);
+    background-color: var(--bg-main);
+    background-image:
+        linear-gradient(rgba(212, 155, 84, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 155, 84, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+}
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    background-color: rgba(30, 27, 23, 0.94);
+    border-bottom: 1px solid var(--border-subtle);
+    backdrop-filter: blur(8px);
+}
+
+.header-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.brand-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.brand-tag {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.nav-link {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 500;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-link:hover {
+    border-color: var(--accent);
+    background-color: var(--bg-elevated);
+}
+
+.board-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px;
+}
+
+.board-wrapper {
+    background-color: var(--wood-frame);
+    border: 2px solid #4f3825;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+@media (max-width: 520px) {
+    .site-header {
+        padding: 14px 18px;
+    }
+
+    .brand-tag {
+        display: none;
+    }
+
+    .board-wrapper {
+        padding: 12px;
+    }
+}

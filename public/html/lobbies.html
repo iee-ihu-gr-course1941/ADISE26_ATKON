@@ -4,23 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quoridor - Lobbies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://code.jquery.com/jquery-4.1.0.min.js" integrity="sha256-hjRvPkFLO1JGZFMXGrzdpG6TlsHDyjp4PQeqLWRcMzk=" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="../css/lobbies.css">
 </head>
 <body style="display: none;">
     <header class="site-header">
-        <div class="user-summary">
-            <span id="welcome-user"></span>
-            <span id="user-stats"></span>
+        <div class="header-brand">
+            <a href="lobbies.html" class="brand-logo">Quoridor</a>
+            <span class="brand-tag">Matchmaking</span>
         </div>
-        <button id="logout-btn" type="button">Logout</button>
+
+        <div class="header-right">
+            <div class="user-summary">
+                <span id="welcome-user"></span>
+                <span id="user-stats"></span>
+            </div>
+            <a href="user.html" class="nav-link">Profile</a>
+            <button id="logout-btn" type="button">Logout</button>
+        </div>
     </header>
 
     <main class="lobbies-layout">
         <aside class="current-lobby-panel">
-            <h2>Your Lobby</h2>
+            <div class="panel-heading">
+                <h2>Your Lobby</h2>
+                <p class="panel-subtitle">Create a table or join with a code</p>
+            </div>
+
             <div id="current-lobby-info"></div>
-            <form id="create-lobby-form">
+
+            <form id="create-lobby-form" class="lobby-form">
                 <label for="create-max-players">Player slots</label>
                 <select id="create-max-players" name="max_players">
                     <option value="2">2 players</option>
@@ -29,24 +45,30 @@
 
                 <label class="visibility-option">
                     <input id="create-is-public" type="checkbox" checked>
-                    Public lobby
+                    <span>Public lobby</span>
                 </label>
 
                 <button id="create-lobby-btn" type="submit">Create Lobby</button>
             </form>
-            <form id="join-by-code-form">
+
+            <form id="join-by-code-form" class="lobby-form">
                 <label for="join-room-code">Join with room code</label>
-                <input id="join-room-code" name="room_code" type="text" minlength="6" maxlength="6" pattern="[A-Za-z]{6}" autocomplete="off" required>
+                <input id="join-room-code" name="room_code" type="text" placeholder="ABCDEF" minlength="6" maxlength="6" pattern="[A-Za-z]{6}" autocomplete="off" required>
                 <button id="join-by-code-btn" type="submit">Join Lobby</button>
             </form>
+
             <p id="current-lobby-error" class="error-msg" role="alert"></p>
         </aside>
 
         <section class="public-lobbies">
             <div class="lobbies-toolbar">
-                <h1>Public Lobbies</h1>
+                <div>
+                    <h1>Public Lobbies</h1>
+                    <p class="toolbar-subtitle">Open games waiting for players</p>
+                </div>
                 <button id="refresh-lobbies-btn" type="button">Refresh</button>
             </div>
+
             <p id="lobbies-error" class="error-msg" role="alert"></p>
             <div id="lobbies-list"></div>
         </section>

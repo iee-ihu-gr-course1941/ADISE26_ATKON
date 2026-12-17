@@ -3,10 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Quoridor - Game Board</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/board.css">
     <script src="https://code.jquery.com/jquery-4.1.0.min.js" integrity="sha256-hjRvPkFLO1JGZFMXGrzdpG6TlsHDyjp4PQeqLWRcMzk=" crossorigin="anonymous"></script>
 </head>
 <body>
+    <header class="site-header">
+        <div class="header-brand">
+            <a href="lobbies.html" class="brand-logo">Quoridor</a>
+            <span class="brand-tag">Match Arena</span>
+        </div>
+
+        <nav class="header-nav">
+            <a href="lobbies.html" class="nav-link">Back to Lobbies</a>
+        </nav>
+    </header>
+
+    <main class="board-stage">
+        <section class="board-wrapper"></section>
+    </main>
+
     <script src="../js/authGuard.js"></script>
     <script src="../js/board.js"></script>
 </body>
