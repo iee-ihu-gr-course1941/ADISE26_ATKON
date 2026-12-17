@@ -12,7 +12,7 @@ $(async function () {
         $('#current-lobby-error').text('');
 
         try {
-            const response = await fetch('../api/lobby/search.php', {
+            const response = await fetch('../api/v1/lobbies', {
                 method: 'GET',
                 credentials: 'same-origin'
             });
@@ -133,7 +133,7 @@ $(async function () {
         $('#current-lobby-error').text('');
 
         try {
-            const response = await fetch('../api/lobby/create.php', {
+            const response = await fetch('../api/v1/lobbies', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
@@ -162,7 +162,7 @@ $(async function () {
         $error.text('');
 
         try {
-            const response = await fetch('../api/lobby/join.php', {
+            const response = await fetch('../api/v1/lobbies/join', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
@@ -205,7 +205,7 @@ $(async function () {
         $('#current-lobby-error').text('');
 
         try {
-            const response = await fetch('../api/lobby/leave.php', {
+            const response = await fetch('../api/v1/lobbies/leave', {
                 method: 'POST',
                 credentials: 'same-origin'
             });
@@ -230,7 +230,7 @@ $(async function () {
         const $btn = $(this).prop('disabled', true);
 
         try {
-            await fetch('../api/user/logout.php', {
+            await fetch('../api/v1/auth/logout', {
                 method: 'POST',
                 credentials: 'same-origin'
             });

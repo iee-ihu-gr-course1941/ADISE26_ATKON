@@ -1,7 +1,12 @@
-# Blocks folders
 Options -Indexes
 
-# Blocks .env and .sql, and .git
+# Route the repository-root XAMPP URL through the public web root.
+RewriteEngine On
+RewriteRule ^(?:lib|sql|private|\.git)(?:/|$) - [F,L]
+RewriteRule ^public(?:/|$) - [L]
+RewriteRule ^(.*)$ public/$1 [L]
+
+# Keep configuration files and repository metadata inaccessible.
 <FilesMatch "(^\.|\.(env|sql)$)">
     Require all denied
 </FilesMatch>

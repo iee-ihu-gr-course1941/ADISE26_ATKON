@@ -1,6 +1,6 @@
 <?php
     function loadEnv() {
-        $envFile = __DIR__ . '/../.env';
+        $envFile = dirname(__DIR__) . '/private/.env';
         if (!file_exists($envFile)) {
             die("Error: .env file not found.");
         }

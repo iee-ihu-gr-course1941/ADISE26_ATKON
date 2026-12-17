@@ -1,6 +1,6 @@
 async function authGuard() {
     try {
-        const response = await fetch('../api/user/me.php', {
+        const response = await fetch('../api/v1/users/me', {
                                                         method: 'GET',
                                                         credentials: "same-origin"
         });

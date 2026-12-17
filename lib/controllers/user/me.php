@@ -7,8 +7,8 @@
         exit;
     }
 
-    require_once __DIR__ . '/../auth.php';
-    require_once __DIR__ . '/../db.php';
+    require_once __DIR__ . '/../../auth.php';
+    require_once __DIR__ . '/../../db.php';
 
     try {
         $stmt = $mysqli->prepare('SELECT id, username, wins, losses, created_at FROM users WHERE id = ? LIMIT 1');
