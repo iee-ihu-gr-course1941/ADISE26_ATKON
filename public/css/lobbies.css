@@ -237,49 +237,24 @@ body {
     border: 2px solid rgba(255, 255, 255, 0.25);
 }
 
-.pawn-swatch-red,
-.pawn-swatch-crimson,
-.pawn-swatch-p1 {
-    background-color: #d9534f;
+.pawn-swatch-r {
+    background-color: #e05252;
+    box-shadow: 0 0 8px rgba(224, 82, 82, 0.45);
 }
 
-.pawn-swatch-blue,
-.pawn-swatch-navy,
-.pawn-swatch-p2 {
-    background-color: #4a90d9;
+.pawn-swatch-b {
+    background-color: #4a90e2;
+    box-shadow: 0 0 8px rgba(74, 144, 226, 0.45);
 }
 
-.pawn-swatch-green,
-.pawn-swatch-emerald,
-.pawn-swatch-p3 {
+.pawn-swatch-g {
     background-color: #4caf73;
+    box-shadow: 0 0 8px rgba(76, 175, 115, 0.45);
 }
 
-.pawn-swatch-yellow,
-.pawn-swatch-gold,
-.pawn-swatch-amber,
-.pawn-swatch-p4 {
+.pawn-swatch-y {
     background-color: #e6b84c;
-}
-
-.pawn-swatch-white {
-    background-color: #f4efe8;
-}
-
-.pawn-swatch-black {
-    background-color: #2b2622;
-}
-
-.pawn-swatch-brown {
-    background-color: #8b5a2b;
-}
-
-.pawn-swatch-purple {
-    background-color: #9b6bc7;
-}
-
-.pawn-swatch-orange {
-    background-color: #e0823d;
+    box-shadow: 0 0 8px rgba(230, 184, 76, 0.45);
 }
 
 #start-game-btn,
