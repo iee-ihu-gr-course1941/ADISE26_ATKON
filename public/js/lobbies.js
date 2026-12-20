@@ -12,10 +12,10 @@ $(async function () {
     let lastUserLobbyStatus = null;
 
     function startLobbyPolling() {
-        if (pollTimer !== null) return;
+        stopLobbyPolling();
         pollTimer = setInterval(function () {
             searchLobbies(true);
-        }, 2500);
+        }, 5000);
     }
 
     function stopLobbyPolling() {
@@ -59,12 +59,6 @@ $(async function () {
             }
 
             lastUserLobbyStatus = currentStatus;
-
-            if (currentStatus === 'lobby') {
-                startLobbyPolling();
-            } else {
-                stopLobbyPolling();
-            }
 
             renderUserLobby(data.user_lobby);
             const $list = $('#lobbies-list').empty();
@@ -308,7 +302,6 @@ $(async function () {
             }
 
             lastUserLobbyStatus = null;
-            stopLobbyPolling();
             await searchLobbies(false);
         } catch (err) {
             console.error('Lobby leave failed:', err);
@@ -320,7 +313,9 @@ $(async function () {
     $(window).on('beforeunload', stopLobbyPolling);
 
     searchLobbies(false);
+    startLobbyPolling();
     $('#refresh-lobbies-btn').on('click', function () {
+        startLobbyPolling();
         searchLobbies(false);
     });
 
