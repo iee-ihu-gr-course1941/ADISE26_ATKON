@@ -4,6 +4,8 @@ require_once __DIR__ . '/lobbySupport.php';
 require_once __DIR__ . '/lobbyAssignColours.php';
 
 function getUserLobby(mysqli $mysqli, int $userId): ?array {
+    cleanupExpiredLobbies($mysqli);
+
     $stmt = $mysqli->prepare(
         'SELECT
             g.id,

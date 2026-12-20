@@ -6,10 +6,37 @@ $(async function () {
     $('#welcome-user').text(`Welcome, ${user.username}`);
     $('#user-stats').text(`Wins: ${user.wins} / Losses: ${user.losses}`);
 
-    async function searchLobbies() {
-        const $refreshButton = $('#refresh-lobbies-btn').prop('disabled', true);
-        $('#lobbies-error').text('');
-        $('#current-lobby-error').text('');
+    let pollTimer = null;
+    let isSearching = false;
+    let searchSeq = 0;
+    let lastUserLobbyStatus = null;
+
+    function startLobbyPolling() {
+        if (pollTimer !== null) return;
+        pollTimer = setInterval(function () {
+            searchLobbies(true);
+        }, 2500);
+    }
+
+    function stopLobbyPolling() {
+        if (pollTimer === null) return;
+        clearInterval(pollTimer);
+        pollTimer = null;
+    }
+
+    async function searchLobbies(silent = false) {
+        const isSilent = silent === true;
+        if (isSilent && isSearching) return;
+
+        const currentSeq = ++searchSeq;
+        isSearching = true;
+        const $refreshButton = $('#refresh-lobbies-btn');
+
+        if (!isSilent) {
+            $refreshButton.prop('disabled', true);
+            $('#lobbies-error').text('');
+            $('#current-lobby-error').text('');
+        }
 
         try {
             const response = await fetch('../api/v1/lobbies', {
@@ -18,8 +45,25 @@ $(async function () {
             });
             const data = await response.json();
 
+            if (currentSeq !== searchSeq) return;
+
             if (!response.ok || !data.success) {
                 throw new Error(data.error || 'Failed to load lobbies.');
+            }
+
+            const currentStatus = data.user_lobby ? data.user_lobby.status : null;
+            if (lastUserLobbyStatus === 'lobby' && currentStatus === 'active') {
+                stopLobbyPolling();
+                window.location.replace('board.html');
+                return;
+            }
+
+            lastUserLobbyStatus = currentStatus;
+
+            if (currentStatus === 'lobby') {
+                startLobbyPolling();
+            } else {
+                stopLobbyPolling();
             }
 
             renderUserLobby(data.user_lobby);
@@ -55,10 +99,16 @@ $(async function () {
                 $list.append($card);
             });
         } catch (err) {
+            if (currentSeq !== searchSeq) return;
             console.error('Lobby search failed:', err);
-            $('#lobbies-error').text(err.message || 'Failed to load lobbies.');
+            if (!isSilent) {
+                $('#lobbies-error').text(err.message || 'Failed to load lobbies.');
+            }
         } finally {
-            $refreshButton.prop('disabled', false);
+            if (currentSeq === searchSeq) {
+                isSearching = false;
+                $refreshButton.prop('disabled', false);
+            }
         }
     }
 
@@ -105,12 +155,22 @@ $(async function () {
         );
 
         if (lobby.status === 'lobby' && isHost) {
+            const canStart = Number(lobby.player_count) >= Number(lobby.max_players);
             $info.append(
                 $('<button>', {
                     type: 'button',
                     id: 'start-game-btn',
-                    disabled: true
+                    disabled: !canStart
                 }).text('Start Game')
+            );
+        }
+
+        if (lobby.status === 'active') {
+            $info.append(
+                $('<button>', {
+                    type: 'button',
+                    id: 'enter-game-btn'
+                }).text('Return to Game')
             );
         }
 
@@ -148,7 +208,8 @@ $(async function () {
                 throw new Error(data.error || 'Failed to create lobby.');
             }
 
-            await searchLobbies();
+            lastUserLobbyStatus = 'lobby';
+            await searchLobbies(false);
         } catch (err) {
             console.error('Lobby creation failed:', err);
             $('#current-lobby-error').text(err.message || 'Failed to create lobby.');
@@ -174,7 +235,8 @@ $(async function () {
                 throw new Error(data.error || 'Failed to join lobby.');
             }
 
-            await searchLobbies();
+            lastUserLobbyStatus = 'lobby';
+            await searchLobbies(false);
         } catch (err) {
             console.error('Lobby join failed:', err);
             $error.text(err.message || 'Failed to join lobby.');
@@ -200,6 +262,36 @@ $(async function () {
         );
     });
 
+    $('#current-lobby-info').on('click', '#start-game-btn', async function () {
+        const $button = $(this).prop('disabled', true);
+        $('#current-lobby-error').text('');
+
+        try {
+            const response = await fetch('../api/v1/lobbies/start', {
+                method: 'POST',
+                credentials: 'same-origin'
+            });
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || 'Failed to start game.');
+            }
+
+            stopLobbyPolling();
+            window.location.replace('board.html');
+        } catch (err) {
+            console.error('Lobby start failed:', err);
+            $('#current-lobby-error').text(err.message || 'Failed to start game.');
+            $button.prop('disabled', false);
+            await searchLobbies(true);
+        }
+    });
+
+    $('#current-lobby-info').on('click', '#enter-game-btn', function () {
+        stopLobbyPolling();
+        window.location.href = 'board.html';
+    });
+
     $('#current-lobby-info').on('click', '#leave-lobby-btn', async function () {
         const $button = $(this).prop('disabled', true);
         $('#current-lobby-error').text('');
@@ -215,7 +307,9 @@ $(async function () {
                 throw new Error(data.error || 'Failed to leave lobby.');
             }
 
-            await searchLobbies();
+            lastUserLobbyStatus = null;
+            stopLobbyPolling();
+            await searchLobbies(false);
         } catch (err) {
             console.error('Lobby leave failed:', err);
             $('#current-lobby-error').text(err.message || 'Failed to leave lobby.');
@@ -223,11 +317,16 @@ $(async function () {
         }
     });
 
-    searchLobbies();
-    $('#refresh-lobbies-btn').on('click', searchLobbies);
+    $(window).on('beforeunload', stopLobbyPolling);
+
+    searchLobbies(false);
+    $('#refresh-lobbies-btn').on('click', function () {
+        searchLobbies(false);
+    });
 
     $('#logout-btn').on('click', async function () {
         const $btn = $(this).prop('disabled', true);
+        stopLobbyPolling();
 
         try {
             await fetch('../api/v1/auth/logout', {

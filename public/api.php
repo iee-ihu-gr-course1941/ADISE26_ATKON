@@ -33,6 +33,7 @@ $versionedRoutes = [
     ],
     'v1/lobbies/join' => ['POST' => $controllerRoot . '/lobby/join.php'],
     'v1/lobbies/leave' => ['POST' => $controllerRoot . '/lobby/leave.php'],
+    'v1/lobbies/start' => ['POST' => $controllerRoot . '/lobby/start.php'],
 ];
 
 if (isset($legacyRoutes[$route])) {

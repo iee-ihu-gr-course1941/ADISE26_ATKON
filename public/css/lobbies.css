@@ -258,6 +258,7 @@ body {
 }
 
 #start-game-btn,
+#enter-game-btn,
 #leave-lobby-btn {
     width: 100%;
     padding: 10px 14px;
@@ -269,14 +270,16 @@ body {
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 }
 
-#start-game-btn {
+#start-game-btn,
+#enter-game-btn {
     margin-top: 4px;
     border: none;
     background-color: var(--accent);
     color: #181410;
 }
 
-#start-game-btn:hover:not(:disabled) {
+#start-game-btn:hover:not(:disabled),
+#enter-game-btn:hover:not(:disabled) {
     background-color: var(--accent-hover);
 }
 

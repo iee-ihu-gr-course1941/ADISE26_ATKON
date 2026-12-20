@@ -48,6 +48,7 @@ Requests go through `public/api.php`. The API uses `/api/v1/` routes, for exampl
 | `POST` | `/api/v1/lobbies` | Create a lobby |
 | `POST` | `/api/v1/lobbies/join` | Join a lobby |
 | `POST` | `/api/v1/lobbies/leave` | Leave a lobby |
+| `POST` | `/api/v1/lobbies/start` | Start a lobby |
 
 Existing `.php` API URLs are temporarily supported by the dispatcher so clients
 can migrate incrementally. Some game endpoint files are currently empty stubs;
