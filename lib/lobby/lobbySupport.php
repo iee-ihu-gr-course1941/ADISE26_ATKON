@@ -1,7 +1,22 @@
 <?php
 
+function cleanupExpiredGames(mysqli $mysqli): void {
+    $mysqli->query("DELETE FROM games WHERE status = 'active' AND updated_at < (NOW() - INTERVAL 2 MINUTE)");
+    $mysqli->query(
+        "DELETE FROM games
+         WHERE status IN ('lobby', 'active')
+           AND NOT EXISTS (
+               SELECT 1
+               FROM game_players
+               WHERE game_players.game_id = games.id
+                 AND game_players.status = 'active'
+           )"
+    );
+}
+
 function cleanupExpiredLobbies(mysqli $mysqli): void {
     $mysqli->query("DELETE FROM games WHERE status = 'lobby' AND updated_at < (NOW() - INTERVAL 2 MINUTE)");
+    cleanupExpiredGames($mysqli);
 }
 
 function generateRoomCode(): string {
