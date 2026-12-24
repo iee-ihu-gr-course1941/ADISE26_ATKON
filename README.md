@@ -34,6 +34,15 @@ layout, the repository-root `.htaccess` forwards requests into `public/`.
 3. Serve the repository with Apache and PHP, with `mod_rewrite` enabled.
 4. Open the project URL in a browser.
 
+After pulling on the production server, restore Apache-readable permissions with:
+
+```bash
+bash scripts/fix-permissions.sh
+```
+
+The script keeps `.env` files owner-readable only and does not create or move
+database credentials.
+
 ## API
 
 Requests go through `public/api.php`. Route names are passed with the `__route`
