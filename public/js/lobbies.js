@@ -39,7 +39,7 @@ $(async function () {
         }
 
         try {
-            const response = await fetch('../api/v1/lobbies', {
+            const response = await fetch('../api.php?__route=lobbies', {
                 method: 'GET',
                 credentials: 'same-origin'
             });
@@ -187,7 +187,7 @@ $(async function () {
         $('#current-lobby-error').text('');
 
         try {
-            const response = await fetch('../api/v1/lobbies', {
+            const response = await fetch('../api.php?__route=lobbies', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
@@ -217,7 +217,7 @@ $(async function () {
         $error.text('');
 
         try {
-            const response = await fetch('../api/v1/lobbies/join', {
+            const response = await fetch('../api.php?__route=lobbies/join', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
@@ -261,7 +261,7 @@ $(async function () {
         $('#current-lobby-error').text('');
 
         try {
-            const response = await fetch('../api/v1/lobbies/start', {
+            const response = await fetch('../api.php?__route=lobbies/start', {
                 method: 'POST',
                 credentials: 'same-origin'
             });
@@ -291,7 +291,7 @@ $(async function () {
         $('#current-lobby-error').text('');
 
         try {
-            const response = await fetch('../api/v1/lobbies/leave', {
+            const response = await fetch('../api.php?__route=lobbies/leave', {
                 method: 'POST',
                 credentials: 'same-origin'
             });
@@ -324,7 +324,7 @@ $(async function () {
         stopLobbyPolling();
 
         try {
-            await fetch('../api/v1/auth/logout', {
+            await fetch('../api.php?__route=auth/logout', {
                 method: 'POST',
                 credentials: 'same-origin'
             });

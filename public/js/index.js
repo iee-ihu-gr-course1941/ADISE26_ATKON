@@ -1,6 +1,6 @@
 $(function () {
     // 1. Redirect immediately if the user already has an active session
-    fetch('api/v1/users/me', { method: 'GET', credentials: 'same-origin' })
+    fetch('api.php?__route=users/me', { method: 'GET', credentials: 'same-origin' })
         .then(res => res.ok ? res.json() : null)
         .then(data => {
             if (data && data.success && data.user) {
@@ -29,7 +29,7 @@ $(function () {
         const password = $('#login-password').val();
 
         try {
-            const response = await fetch('api/v1/auth/login', {
+            const response = await fetch('api.php?__route=auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'same-origin',
@@ -60,7 +60,7 @@ $(function () {
         const password = $('#register-password').val();
 
         try {
-            const response = await fetch('api/v1/auth/register', {
+            const response = await fetch('api.php?__route=auth/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'same-origin',

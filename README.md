@@ -36,20 +36,21 @@ layout, the repository-root `.htaccess` forwards requests into `public/`.
 
 ## API
 
-Requests go through `public/api.php`. The API uses `/api/v1/` routes, for example:
+Requests go through `public/api.php`. Route names are passed with the `__route`
+query parameter, for example `api.php?__route=auth/login`:
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| `POST` | `/api/v1/auth/login` | Log in |
-| `POST` | `/api/v1/auth/register` | Register |
-| `POST` | `/api/v1/auth/logout` | Log out |
-| `GET` | `/api/v1/users/me` | Get the current user |
-| `GET` | `/api/v1/lobbies` | Search lobbies |
-| `POST` | `/api/v1/lobbies` | Create a lobby |
-| `POST` | `/api/v1/lobbies/join` | Join a lobby |
-| `POST` | `/api/v1/lobbies/leave` | Leave a lobby |
-| `POST` | `/api/v1/lobbies/start` | Start a lobby |
+| `POST` | `auth/login` | Log in |
+| `POST` | `auth/register` | Register |
+| `POST` | `auth/logout` | Log out |
+| `GET` | `users/me` | Get the current user |
+| `GET` | `users` | List users |
+| `GET` | `lobbies` | Search lobbies |
+| `POST` | `lobbies` | Create a lobby |
+| `POST` | `lobbies/join` | Join a lobby |
+| `POST` | `lobbies/leave` | Leave a lobby |
+| `POST` | `lobbies/start` | Start a lobby |
 
-Existing `.php` API URLs are temporarily supported by the dispatcher so clients
-can migrate incrementally. Some game endpoint files are currently empty stubs;
-they are not yet part of the versioned API.
+Some game endpoint files are currently empty stubs and are not yet registered
+as API routes.
