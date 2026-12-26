@@ -6,11 +6,11 @@
     <title>Quoridor - Profile</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/user.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/user.css?v=20261226">
     <script src="https://code.jquery.com/jquery-4.1.0.min.js" integrity="sha256-hjRvPkFLO1JGZFMXGrzdpG6TlsHDyjp4PQeqLWRcMzk=" crossorigin="anonymous"></script>
 </head>
-<body>
+<body style="display: none;">
     <header class="site-header">
         <div class="header-brand">
             <a href="lobbies.html" class="brand-logo">Quoridor</a>
@@ -19,17 +19,66 @@
 
         <nav class="header-nav">
             <a href="lobbies.html" class="nav-link">Back to Lobbies</a>
+            <button id="logout-btn" type="button">Logout</button>
         </nav>
     </header>
 
     <main class="profile-layout">
         <section class="profile-card">
-            <h1>Player Overview</h1>
-            <p class="profile-subtitle">Account details and match statistics</p>
+            <div class="profile-header">
+                <div id="profile-avatar" class="profile-avatar" aria-hidden="true"></div>
+                <div class="profile-identity">
+                    <h1 id="profile-username"></h1>
+                    <p id="profile-joined" class="profile-subtitle"></p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-box">
+                    <span class="stat-label">Matches</span>
+                    <strong id="stat-matches" class="stat-value">0</strong>
+                </article>
+                <article class="stat-box">
+                    <span class="stat-label">Wins</span>
+                    <strong id="stat-wins" class="stat-value stat-win">0</strong>
+                </article>
+                <article class="stat-box">
+                    <span class="stat-label">Losses</span>
+                    <strong id="stat-losses" class="stat-value stat-loss">0</strong>
+                </article>
+                <article class="stat-box">
+                    <span class="stat-label">Win Rate</span>
+                    <strong id="stat-winrate" class="stat-value">0%</strong>
+                </article>
+            </div>
+        </section>
+
+        <section class="profile-card">
+            <div class="section-heading">
+                <h2>Leaderboard</h2>
+                <p class="profile-subtitle">Top players ranked by total wins</p>
+            </div>
+
+            <p id="leaderboard-error" class="error-msg" role="alert"></p>
+
+            <div class="table-wrap">
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Player</th>
+                            <th>Wins</th>
+                            <th>Losses</th>
+                            <th>Win Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body"></tbody>
+                </table>
+            </div>
         </section>
     </main>
 
-    <script src="../js/authGuard.js?v=20261224"></script>
-    <script src="../js/user.js?v=20261224"></script>
+    <script src="../js/authGuard.js?v=20261226"></script>
+    <script src="../js/user.js?v=20261226"></script>
 </body>
 </html>

@@ -40,8 +40,9 @@ layout, the repository-root `.htaccess` forwards requests into `public/`.
    cURL extension enabled.
 6. Use the existing username/password forms or choose **Student Login**.
 
-For a database created from the previous schema, apply
-`sql/migrations/002_school_auth.sql` once. Student sign-in stores the school's
+For a database created from a previous schema, apply the pending SQL files under
+`sql/migrations/` in order (`002_school_auth.sql`, `003_game_wall_slots.sql`,
+`004_turn_timer.sql`). Student sign-in stores the school's
 stable user ID and never stores school passwords or access tokens. The OAuth
 client secret belongs only in the untracked `private/.env`. Existing local
 accounts are never linked to school identities just because their usernames
@@ -77,6 +78,11 @@ query parameter, for example `api.php?__route=auth/login`:
 | `POST` | `lobbies/join` | Join a lobby |
 | `POST` | `lobbies/leave` | Leave a lobby |
 | `POST` | `lobbies/start` | Start a lobby |
+| `GET` | `game/state` | Get active or finished game state |
+| `POST` | `game/move` | Move current player's pawn |
+| `POST` | `game/wall` | Place a horizontal or vertical wall |
+| `POST` | `game/resign` | Forfeit the active match |
 
-Some game endpoint files are currently empty stubs and are not yet registered
-as API routes.
+Turn timers enforce a 30-second limit per turn and remove players after 2
+consecutive missed turns. Manual vote-kick controller stubs (`initiateKick.php`
+and `voteKick.php`) are not registered yet.
