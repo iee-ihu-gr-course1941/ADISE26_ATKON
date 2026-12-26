@@ -66,7 +66,9 @@ function completeSchoolAuthentication(): void {
         redirectToSchoolLogin('denied');
     }
 
+    $_SESSION['school_auth_stage'] = 'configuration';
     $config = schoolAuthConfig();
+    $_SESSION['school_auth_stage'] = 'token';
     $tokenResponse = schoolAuthRequest(
         SCHOOL_TOKEN_URL,
         'POST',
@@ -84,6 +86,7 @@ function completeSchoolAuthentication(): void {
         throw new RuntimeException('School token response did not contain an access token.');
     }
 
+    $_SESSION['school_auth_stage'] = 'profile';
     $profile = schoolAuthRequest(
         SCHOOL_PROFILE_URL,
         'GET',
@@ -91,6 +94,7 @@ function completeSchoolAuthentication(): void {
         ['Accept: application/json', 'x-access-token: ' . $accessToken]
     );
 
+    $_SESSION['school_auth_stage'] = 'identity';
     $username = is_string($profile['uid'] ?? null) ? trim($profile['uid']) : '';
     $schoolUserId = $username !== '' ? $username : ($profile['id'] ?? null);
     $affiliation = $profile['eduPersonAffiliation'] ?? null;
@@ -107,12 +111,15 @@ function completeSchoolAuthentication(): void {
         throw new RuntimeException('School profile contains an unsupported username.');
     }
 
+    $_SESSION['school_auth_stage'] = 'database';
     require_once __DIR__ . '/db.php';
     $userId = findOrCreateSchoolUser($mysqli, (string) $schoolUserId, $username);
     $mysqli->close();
 
+    $_SESSION['school_auth_stage'] = 'session';
     session_regenerate_id(true);
     $_SESSION['user_id'] = $userId;
+    unset($_SESSION['school_auth_stage']);
     header('Location: html/lobbies.html', true, 303);
     exit;
 }
@@ -233,7 +240,12 @@ function findOrCreateSchoolUser(mysqli $mysqli, string $schoolUserId, string $us
     }
 }
 
-function redirectToSchoolLogin(string $error): void {
-    header('Location: index.html?auth_error=' . rawurlencode($error), true, 303);
+function redirectToSchoolLogin(string $error, ?string $stage = null): void {
+    $query = ['auth_error' => $error];
+    if ($stage !== null) {
+        $query['auth_stage'] = $stage;
+    }
+
+    header('Location: index.html?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986), true, 303);
     exit;
 }

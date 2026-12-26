@@ -5,9 +5,21 @@ $(function () {
         failed: 'School sign-in failed. Please try again.',
         state: 'The sign-in request expired or could not be verified. Please try again.'
     };
+    const failureStages = {
+        configuration: 'School sign-in could not load its server configuration.',
+        token: 'The school authorization code could not be exchanged for a token.',
+        profile: 'The school token was accepted, but the profile could not be loaded.',
+        identity: 'The school profile did not contain a supported student identity.',
+        database: 'The student was verified, but the game account could not be loaded or created.',
+        session: 'The student was verified, but the game session could not be started.',
+        callback: 'School sign-in failed while processing the callback.'
+    };
     const error = new URLSearchParams(window.location.search).get('auth_error');
     if (error) {
-        $('#auth-error').text(messages[error] || messages.failed);
+        const stage = new URLSearchParams(window.location.search).get('auth_stage');
+        $('#auth-error').text(
+            error === 'failed' ? failureStages[stage] || messages.failed : messages[error] || messages.failed
+        );
         window.history.replaceState({}, document.title, window.location.pathname);
     }
 
