@@ -57,6 +57,7 @@ CREATE TABLE `games` (
   `is_public` tinyint(1) NOT NULL DEFAULT 1,
   `status` enum('lobby','active','finished') NOT NULL DEFAULT 'lobby',
   `current_turn_pawn` enum('R','B','G','Y') DEFAULT 'R',
+  `turn_started_at` timestamp NULL DEFAULT NULL,
   `winner_pawn` enum('R','B','G','Y') DEFAULT NULL,
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -90,6 +91,7 @@ CREATE TABLE `game_players` (
   `walls_left` tinyint(2) NOT NULL DEFAULT 10,
   `is_ready` tinyint(1) NOT NULL DEFAULT 0,
   `status` enum('active','kicked') NOT NULL DEFAULT 'active',
+  `missed_turns` tinyint(1) NOT NULL DEFAULT 0,
   `turn_order` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 

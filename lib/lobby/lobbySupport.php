@@ -1,7 +1,7 @@
 <?php
 
 function cleanupExpiredGames(mysqli $mysqli): void {
-    $mysqli->query("DELETE FROM games WHERE status = 'active' AND updated_at < (NOW() - INTERVAL 2 MINUTE)");
+    $mysqli->query("DELETE FROM games WHERE status = 'active' AND updated_at < (NOW() - INTERVAL 30 MINUTE)");
     $mysqli->query(
         "DELETE FROM games
          WHERE status IN ('lobby', 'active')

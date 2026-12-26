@@ -19,6 +19,10 @@ $routes = [
     'lobbies/join' => ['POST' => $controllerRoot . '/lobby/join.php'],
     'lobbies/leave' => ['POST' => $controllerRoot . '/lobby/leave.php'],
     'lobbies/start' => ['POST' => $controllerRoot . '/lobby/start.php'],
+    'game/state' => ['GET' => $controllerRoot . '/game/state.php'],
+    'game/move' => ['POST' => $controllerRoot . '/game/move.php'],
+    'game/wall' => ['POST' => $controllerRoot . '/game/placeWall.php'],
+    'game/resign' => ['POST' => $controllerRoot . '/game/resign.php'],
 ];
 
 if (isset($routes[$route])) {

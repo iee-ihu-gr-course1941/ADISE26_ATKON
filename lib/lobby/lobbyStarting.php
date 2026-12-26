@@ -72,7 +72,7 @@ function startLobby(mysqli $mysqli, int $userId): array {
 
         $updateGame = $mysqli->prepare(
             "UPDATE games
-             SET status = 'active', current_turn_pawn = ?, updated_at = CURRENT_TIMESTAMP
+             SET status = 'active', current_turn_pawn = ?, turn_started_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
              WHERE id = ?"
         );
         $updateGame->bind_param('si', $startingPawn, $gameId);
