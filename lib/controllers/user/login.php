@@ -1,9 +1,9 @@
 <?php
     header('Content-Type: application/json; charset=utf-8');
 
-    if ($_SERVER['REQUEST_METHOD'] !== "POST") {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(405);
-        echo json_encode(['success' => false, 'error' => "Illegal request method. Use POST."]);
+        echo json_encode(['success' => false, 'error' => 'Illegal request method. Use POST.']);
         exit;
     }
 
@@ -19,40 +19,38 @@
 
     if (!preg_match('/^[a-zA-Z0-9_]{3,30}$/', $username)) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'error' => "Username must be 3-30 characters (letters, numbers, underscores only)."]);
+        echo json_encode(['success' => false, 'error' => 'Username must be 3-30 characters (letters, numbers, underscores only).']);
         exit;
     }
 
     if ($password === '') {
         http_response_code(400);
-        echo json_encode(['success' => false, 'error' => "Password is required."]);
+        echo json_encode(['success' => false, 'error' => 'Password is required.']);
         exit;
     }
 
     try {
-        $stmt = $mysqli->prepare('SELECT id, password_hash FROM users WHERE username = ? LIMIT 1');
-        $stmt->bind_param('s', $username);
-        $stmt->execute();
-        $user = $stmt->get_result()->fetch_assoc();
-        $stmt->close();
+        $statement = $mysqli->prepare('SELECT id, password_hash FROM users WHERE username = ? LIMIT 1');
+        $statement->bind_param('s', $username);
+        $statement->execute();
+        $user = $statement->get_result()->fetch_assoc();
+        $statement->close();
         $mysqli->close();
 
         if ($user && password_verify($password, $user['password_hash'])) {
-            if (session_status() === PHP_SESSION_NONE) {
-                session_start();
-            }
+            require_once __DIR__ . '/../../session.php';
+            startAppSession();
             session_regenerate_id(true);
             $_SESSION['user_id'] = (int) $user['id'];
 
             http_response_code(200);
-            echo json_encode(['success' => true, 'message' => "Login successful."]);
+            echo json_encode(['success' => true, 'message' => 'Login successful.']);
         } else {
             http_response_code(401);
-            echo json_encode(['success' => false, 'error' => "Invalid credentials."]);
+            echo json_encode(['success' => false, 'error' => 'Invalid credentials.']);
         }
-    }
-    catch (mysqli_sql_exception $e) {
+    } catch (mysqli_sql_exception $e) {
         http_response_code(500);
-        echo json_encode(['success' => false, 'error' => "Connection error"]);
+        echo json_encode(['success' => false, 'error' => 'Connection error']);
     }
 ?>

@@ -29,10 +29,22 @@ layout, the repository-root `.htaccess` forwards requests into `public/`.
 
 ## Local setup
 
-1. Copy `private/.env.example` to `private/.env` and set the local MySQL values.
-2. Import `sql/schema.sql` into the database configured in `private/.env`.
-3. Serve the repository with Apache and PHP, with `mod_rewrite` enabled.
-4. Open the project URL in a browser.
+1. Copy `private/.env.example` to `private/.env` and set the database values.
+2. Change the school's registered return URL from the lobbies page to
+   `https://users.iee.ihu.gr/~athapoly/ADISE26_ATKON/api.php?__route=auth/callback`.
+3. Set `SCHOOL_CLIENT_ID`, `SCHOOL_CLIENT_SECRET`, and `SCHOOL_REDIRECT_URI` in
+   `private/.env`. The redirect URI must exactly match the school application.
+4. Import `sql/schema.sql` into the database configured in `private/.env`.
+5. Serve the repository with Apache and PHP, with `mod_rewrite` and the PHP
+   cURL extension enabled.
+6. Use the existing username/password forms or choose **Student Login**.
+
+For a database created from the previous schema, apply
+`sql/migrations/002_school_auth.sql` once. Student sign-in stores the school's
+stable user ID and never stores school passwords or access tokens. The OAuth
+client secret belongs only in the untracked `private/.env`. Existing local
+accounts are never linked to school identities just because their usernames
+match.
 
 After pulling on the production server, restore Apache-readable permissions with:
 
@@ -52,6 +64,8 @@ query parameter, for example `api.php?__route=auth/login`:
 | --- | --- | --- |
 | `POST` | `auth/login` | Log in |
 | `POST` | `auth/register` | Register |
+| `GET` | `auth/school-login` | Start school sign-in |
+| `GET` | `auth/callback` | Complete school sign-in |
 | `POST` | `auth/logout` | Log out |
 | `GET` | `users/me` | Get the current user |
 | `GET` | `users` | List users |

@@ -6,6 +6,8 @@ $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
 $routes = [
     'auth/login' => ['POST' => $controllerRoot . '/user/login.php'],
+    'auth/school-login' => ['GET' => $controllerRoot . '/user/schoolLogin.php'],
+    'auth/callback' => ['GET' => $controllerRoot . '/user/callback.php'],
     'auth/logout' => ['POST' => $controllerRoot . '/user/logout.php'],
     'auth/register' => ['POST' => $controllerRoot . '/user/register.php'],
     'users' => ['GET' => $controllerRoot . '/users.php'],

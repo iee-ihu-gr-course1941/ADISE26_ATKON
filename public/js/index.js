@@ -1,5 +1,24 @@
 $(function () {
-    // 1. Redirect immediately if the user already has an active session
+    const messages = {
+        configuration: 'School sign-in is not configured yet.',
+        denied: 'School sign-in was cancelled.',
+        failed: 'School sign-in failed. Please try again.',
+        state: 'The sign-in request expired or could not be verified. Please try again.'
+    };
+    const error = new URLSearchParams(window.location.search).get('auth_error');
+    if (error) {
+        $('#auth-error').text(messages[error] || messages.failed);
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    $('.tab-btn').on('click', function () {
+        $('.tab-btn').removeClass('active');
+        $(this).addClass('active');
+        $('#auth-error').text('');
+        $('.auth-form').hide();
+        $($(this).data('target')).show();
+    });
+
     fetch('api.php?__route=users/me', { method: 'GET', credentials: 'same-origin' })
         .then(res => res.ok ? res.json() : null)
         .then(data => {
@@ -9,33 +28,21 @@ $(function () {
         })
         .catch(() => {});
 
-    // 2. Toggle between Login and Register tabs
-    $('.tab-btn').on('click', function () {
-        $('.tab-btn').removeClass('active');
-        $(this).addClass('active');
-
+    $('#login-form').on('submit', async function (event) {
+        event.preventDefault();
+        const $button = $(this).find('button[type="submit"]').prop('disabled', true);
         $('#auth-error').text('');
-        $('.auth-form').hide();
-        $($(this).data('target')).show();
-    });
-
-    // 3. Handle Login submission
-    $('#login-form').on('submit', async function (e) {
-        e.preventDefault();
-        const $btn = $(this).find('button[type="submit"]').prop('disabled', true);
-        $('#auth-error').text('');
-
-        const username = $('#login-username').val().trim();
-        const password = $('#login-password').val();
 
         try {
             const response = await fetch('api.php?__route=auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'same-origin',
-                body: JSON.stringify({ username, password })
+                body: JSON.stringify({
+                    username: $('#login-username').val().trim(),
+                    password: $('#login-password').val()
+                })
             });
-
             const data = await response.json();
             if (!response.ok || !data.success) {
                 $('#auth-error').text(data.error || 'Login failed.');
@@ -43,30 +50,28 @@ $(function () {
             }
 
             window.location.replace('html/lobbies.html');
-        } catch (err) {
+        } catch {
             $('#auth-error').text('Network error. Please try again.');
         } finally {
-            $btn.prop('disabled', false);
+            $button.prop('disabled', false);
         }
     });
 
-    // 4. Handle Register submission
-    $('#register-form').on('submit', async function (e) {
-        e.preventDefault();
-        const $btn = $(this).find('button[type="submit"]').prop('disabled', true);
+    $('#register-form').on('submit', async function (event) {
+        event.preventDefault();
+        const $button = $(this).find('button[type="submit"]').prop('disabled', true);
         $('#auth-error').text('');
-
-        const username = $('#register-username').val().trim();
-        const password = $('#register-password').val();
 
         try {
             const response = await fetch('api.php?__route=auth/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'same-origin',
-                body: JSON.stringify({ username, password })
+                body: JSON.stringify({
+                    username: $('#register-username').val().trim(),
+                    password: $('#register-password').val()
+                })
             });
-
             const data = await response.json();
             if (!response.ok || !data.success) {
                 $('#auth-error').text(data.error || 'Registration failed.');
@@ -74,10 +79,10 @@ $(function () {
             }
 
             window.location.replace('html/lobbies.html');
-        } catch (err) {
+        } catch {
             $('#auth-error').text('Network error. Please try again.');
         } finally {
-            $btn.prop('disabled', false);
+            $button.prop('disabled', false);
         }
     });
 });

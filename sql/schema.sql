@@ -117,6 +117,7 @@ CREATE TABLE `users` (
   `id` int(11) NOT NULL,
   `username` varchar(30) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
+  `school_user_id` varchar(128) DEFAULT NULL,
   `wins` int(11) NOT NULL DEFAULT 0,
   `losses` int(11) NOT NULL DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
@@ -348,7 +349,8 @@ ALTER TABLE `game_walls`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `username` (`username`);
+  ADD UNIQUE KEY `username` (`username`),
+  ADD UNIQUE KEY `school_user_id` (`school_user_id`);
 
 --
 -- Ευρετήρια για πίνακα `wallslotsinit`

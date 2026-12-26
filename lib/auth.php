@@ -1,7 +1,6 @@
 <?php
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
+    require_once __DIR__ . '/session.php';
+    startAppSession();
 
     if (empty($_SESSION['user_id'])) {
         http_response_code(401);
