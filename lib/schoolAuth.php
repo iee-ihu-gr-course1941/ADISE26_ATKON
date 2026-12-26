@@ -91,7 +91,8 @@ function completeSchoolAuthentication(): void {
         ['Accept: application/json', 'x-access-token: ' . $accessToken]
     );
 
-    $schoolUserId = $profile['id'] ?? null;
+    $username = is_string($profile['uid'] ?? null) ? trim($profile['uid']) : '';
+    $schoolUserId = $username !== '' ? $username : ($profile['id'] ?? null);
     $affiliation = $profile['eduPersonAffiliation'] ?? null;
     if (!is_scalar($schoolUserId) || trim((string) $schoolUserId) === ''
         || strlen((string) $schoolUserId) > 128
@@ -99,7 +100,9 @@ function completeSchoolAuthentication(): void {
         throw new RuntimeException('School profile is missing a valid student identity.');
     }
 
-    $username = is_string($profile['uid'] ?? null) ? trim($profile['uid']) : trim((string) $schoolUserId);
+    if ($username === '') {
+        $username = trim((string) $schoolUserId);
+    }
     if (preg_match('/^[a-zA-Z0-9_]{3,30}$/D', $username) !== 1) {
         throw new RuntimeException('School profile contains an unsupported username.');
     }
