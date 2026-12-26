@@ -107,6 +107,14 @@ CREATE TABLE `game_walls` (
   `orientation` enum('H','V') NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE `game_wall_slots` (
+  `game_id` int(11) NOT NULL,
+  `x` tinyint(1) NOT NULL,
+  `y` tinyint(1) NOT NULL,
+  `orientation` enum('H','V') NOT NULL,
+  `is_legal` tinyint(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 -- --------------------------------------------------------
 
 --
@@ -344,6 +352,10 @@ ALTER TABLE `game_walls`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `unique_wall_pos` (`game_id`,`x`,`y`,`orientation`);
 
+ALTER TABLE `game_wall_slots`
+  ADD PRIMARY KEY (`game_id`,`x`,`y`,`orientation`),
+  ADD KEY `idx_game_wall_slots_legal` (`game_id`,`is_legal`);
+
 --
 -- Ευρετήρια για πίνακα `users`
 --
@@ -414,6 +426,9 @@ ALTER TABLE `game_players`
 --
 ALTER TABLE `game_walls`
   ADD CONSTRAINT `game_walls_ibfk_1` FOREIGN KEY (`game_id`) REFERENCES `games` (`id`) ON DELETE CASCADE;
+
+ALTER TABLE `game_wall_slots`
+  ADD CONSTRAINT `game_wall_slots_ibfk_1` FOREIGN KEY (`game_id`) REFERENCES `games` (`id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

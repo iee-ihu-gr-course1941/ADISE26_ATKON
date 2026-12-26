@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/lobbySupport.php';
+require_once __DIR__ . '/../updateLegalWalls.php';
 
 function startLobby(mysqli $mysqli, int $userId): array {
     cleanupExpiredLobbies($mysqli);
@@ -77,6 +78,8 @@ function startLobby(mysqli $mysqli, int $userId): array {
         $updateGame->bind_param('si', $startingPawn, $gameId);
         $updateGame->execute();
         $updateGame->close();
+
+        initGameWallSlots($mysqli, $gameId);
 
         $mysqli->commit();
 
