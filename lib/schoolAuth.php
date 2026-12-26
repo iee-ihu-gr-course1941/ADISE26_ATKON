@@ -41,6 +41,7 @@ function startSchoolAuthentication(): void {
         'client_id' => $config['client_id'],
         'redirect_uri' => $config['redirect_uri'],
         'response_type' => 'code',
+        'scope' => 'profile',
         'state' => $state,
     ], '', '&', PHP_QUERY_RFC3986);
 

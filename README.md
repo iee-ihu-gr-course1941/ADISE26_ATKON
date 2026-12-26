@@ -33,7 +33,8 @@ layout, the repository-root `.htaccess` forwards requests into `public/`.
 2. Change the school's registered return URL from the lobbies page to
    `https://users.iee.ihu.gr/~athapoly/ADISE26_ATKON/auth-callback.php`.
 3. Set `SCHOOL_CLIENT_ID`, `SCHOOL_CLIENT_SECRET`, and `SCHOOL_REDIRECT_URI` in
-   `private/.env`. The redirect URI must exactly match the school application.
+   `private/.env`. The redirect URI must exactly match the school application,
+   and the application must allow the `profile` scope.
 4. Import `sql/schema.sql` into the database configured in `private/.env`.
 5. Serve the repository with Apache and PHP, with `mod_rewrite` and the PHP
    cURL extension enabled.
