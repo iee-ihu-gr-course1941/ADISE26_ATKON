@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/board.css?v=20261226b">
+    <link rel="stylesheet" href="../css/board.css?v=20261226c">
     <script src="https://code.jquery.com/jquery-4.1.0.min.js" integrity="sha256-hjRvPkFLO1JGZFMXGrzdpG6TlsHDyjp4PQeqLWRcMzk=" crossorigin="anonymous"></script>
 </head>
 <body style="display: none;">
@@ -40,11 +40,19 @@
 
             <div id="match-banner" class="match-banner" style="display: none;">
                 <p id="match-banner-text"></p>
-                <a href="lobbies.html" class="banner-btn">Return to Lobbies</a>
+                <div class="banner-actions">
+                    <button type="button" id="open-summary-btn" class="banner-secondary-btn" style="display: none;">Summary</button>
+                    <a href="lobbies.html" class="banner-btn">Return to Lobbies</a>
+                </div>
             </div>
 
             <div class="board-wrapper" id="board-wrapper">
-                <div id="quoridor-board" class="quoridor-board" role="grid" aria-label="Quoridor 9 by 9 board"></div>
+                <div class="board-frame-grid">
+                    <div class="coord-corner" aria-hidden="true"></div>
+                    <div id="board-cols-top" class="board-coords-x" aria-hidden="true"></div>
+                    <div id="board-rows-left" class="board-coords-y" aria-hidden="true"></div>
+                    <div id="quoridor-board" class="quoridor-board" role="grid" aria-label="Quoridor 9 by 9 board"></div>
+                </div>
             </div>
 
             <p id="board-error" class="error-msg" role="alert"></p>
@@ -61,7 +69,7 @@
                     <button type="button" id="mode-wall-v-btn" class="mode-btn" data-mode="wall-v">Vertical Wall</button>
                 </div>
 
-                <p class="controls-tip">Keys: M for Move, H / V for Walls, R to Rotate</p>
+                <p class="controls-tip">Keys: M Move • H / V Walls • R or Right-Click Rotate</p>
             </section>
 
             <section class="sidebar-card">
@@ -75,7 +83,43 @@
         </aside>
     </main>
 
-    <script src="../js/authGuard.js?v=20261226b"></script>
-    <script src="../js/board.js?v=20261226b"></script>
+    <div id="victory-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+        <div class="victory-card" id="victory-card">
+            <div class="victory-sparks" id="victory-sparks" aria-hidden="true"></div>
+            <div class="victory-emblem" id="victory-emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                    <path d="M4 22h16"></path>
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+            </div>
+            <h2 id="victory-title" class="victory-title">Match Finished</h2>
+            <p id="victory-subtitle" class="victory-subtitle"></p>
+            <div class="victory-stats">
+                <div class="victory-stat">
+                    <span class="victory-stat-label">Mode</span>
+                    <strong id="victory-mode" class="victory-stat-value">-</strong>
+                </div>
+                <div class="victory-stat">
+                    <span class="victory-stat-label">Walls Placed</span>
+                    <strong id="victory-walls-placed" class="victory-stat-value">0</strong>
+                </div>
+                <div class="victory-stat">
+                    <span class="victory-stat-label">Your Walls Left</span>
+                    <strong id="victory-my-walls" class="victory-stat-value">0</strong>
+                </div>
+            </div>
+            <div class="victory-actions">
+                <button type="button" id="inspect-board-btn" class="modal-secondary-btn">Inspect Board</button>
+                <a href="lobbies.html" class="modal-primary-btn">Return to Lobbies</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/authGuard.js?v=20261226c"></script>
+    <script src="../js/board.js?v=20261226c"></script>
 </body>
 </html>

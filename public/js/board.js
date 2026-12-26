@@ -7,11 +7,13 @@ $(async function () {
     const BOARD_SIZE = 9;
     const WALL_GRID_SIZE = 8;
     const POLL_INTERVAL_MS = 1500;
+    const COL_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
 
     const $board = $('#quoridor-board');
     const $boardWrapper = $('#board-wrapper');
     const $error = $('#board-error');
     const $resignBtn = $('#resign-btn');
+    const $victoryModal = $('#victory-modal');
 
     let currentGameId = null;
     let gameState = null;
@@ -20,6 +22,10 @@ $(async function () {
     let legalMoveViewMap = new Map();
     let legalWallViewMap = new Map();
     let lastRenderSignature = '';
+    let prevPositions = new Map();
+    let prevWallCount = null;
+    let lastMoveInfo = null;
+    let hasShownGameOverModal = false;
     let pollTimer = null;
     let countdownTimer = null;
     let turnDeadlineMs = 0;
@@ -59,13 +65,38 @@ $(async function () {
         }
     }
 
+    function buildCoordinateRails() {
+        const $colsTop = $('#board-cols-top').empty();
+        const $rowsLeft = $('#board-rows-left').empty();
+
+        for (let i = 0; i < BOARD_SIZE; i++) {
+            $('<span>', { class: 'coord-label' })
+                .css('gridColumn', i * 2 + 1)
+                .text(COL_LABELS[i])
+                .appendTo($colsTop);
+
+            $('<span>', { class: 'coord-label' })
+                .css('gridRow', i * 2 + 1)
+                .text(BOARD_SIZE - i)
+                .appendTo($rowsLeft);
+        }
+    }
+
     function buildBoardGrid() {
+        buildCoordinateRails();
         $board.empty();
         for (let vy = 0; vy < BOARD_SIZE; vy++) {
             cellElements[vy] = [];
             for (let vx = 0; vx < BOARD_SIZE; vx++) {
+                const classes = ['board-cell'];
+                if ((vx + vy) % 2 === 1) {
+                    classes.push('cell-alt');
+                }
+                if (vy === 0) {
+                    classes.push('goal-row-cell');
+                }
                 const $cell = $('<div>', {
-                    class: 'board-cell',
+                    class: classes.join(' '),
                     'data-vx': vx,
                     'data-vy': vy,
                     role: 'gridcell'
@@ -192,6 +223,49 @@ $(async function () {
         });
     }
 
+    function populateVictorySparks(show) {
+        const $sparks = $('#victory-sparks').empty();
+        if (!show) return;
+
+        const positions = [12, 24, 38, 52, 66, 78, 88, 30, 60, 74];
+        positions.forEach(function (leftPct, idx) {
+            $('<span>', { class: 'spark' })
+                .css({
+                    left: `${leftPct}%`,
+                    bottom: `${10 + (idx % 4) * 14}%`,
+                    animationDelay: `${(idx * 0.24).toFixed(2)}s`
+                })
+                .appendTo($sparks);
+        });
+    }
+
+    function openVictoryModal(game) {
+        const winner = game.players.find(p => p.pawn === game.winner_pawn);
+        const me = game.players.find(p => p.pawn === game.my_pawn);
+        const didWin = Boolean(game.winner_pawn && game.winner_pawn === game.my_pawn);
+
+        const $card = $('#victory-card').removeClass('is-victory is-defeat');
+        if (didWin) {
+            $card.addClass('is-victory');
+            $('#victory-title').text('Victory!');
+            $('#victory-subtitle').text('You conquered the labyrinth and won the match.');
+        } else if (winner) {
+            $card.addClass('is-defeat');
+            $('#victory-title').text('Defeat');
+            $('#victory-subtitle').text(`${winner.username} (${winner.colour}) won the match.`);
+        } else {
+            $('#victory-title').text('Match Finished');
+            $('#victory-subtitle').text('The match has ended.');
+        }
+
+        $('#victory-mode').text(game.max_players === 4 ? '4P FFA' : '1v1');
+        $('#victory-walls-placed').text(game.walls.length);
+        $('#victory-my-walls').text(me ? me.walls_left : 0);
+
+        populateVictorySparks(didWin);
+        $victoryModal.addClass('is-open');
+    }
+
     function updateCountdownDisplay() {
         const $timerText = $('#turn-timer-text');
         const $timerFill = $('#turn-timer-fill');
@@ -233,6 +307,33 @@ $(async function () {
         lastRenderSignature = signature;
 
         const perspectivePawn = game.my_pawn || 'B';
+        const wallAdded = prevWallCount !== null && game.walls.length > prevWallCount;
+        let movedPawnThisUpdate = null;
+
+        if (prevPositions.size > 0) {
+            game.players.forEach(function (player) {
+                if (player.status !== 'active') return;
+                const previous = prevPositions.get(player.pawn);
+                if (previous && (previous.x !== player.x || previous.y !== player.y)) {
+                    movedPawnThisUpdate = { pawn: player.pawn, x: player.x, y: player.y };
+                }
+            });
+        }
+
+        if (wallAdded) {
+            lastMoveInfo = null;
+        } else if (movedPawnThisUpdate) {
+            lastMoveInfo = movedPawnThisUpdate;
+        }
+
+        const nextPositions = new Map();
+        game.players.forEach(function (player) {
+            if (player.status === 'active') {
+                nextPositions.set(player.pawn, { x: player.x, y: player.y });
+            }
+        });
+        prevPositions = nextPositions;
+        prevWallCount = game.walls.length;
 
         $('#room-code-badge').text(`Room ${game.room_code}`);
 
@@ -280,12 +381,15 @@ $(async function () {
                     ? 'Victory! You won the match.'
                     : (winner ? `${winner.username} (${winner.colour}) won the match.` : 'The match has ended.')
             );
+            $('#open-summary-btn').show();
             $banner.show();
         } else if (game.my_status === 'kicked') {
             $banner.addClass('banner-defeat');
             $('#match-banner-text').text('You are no longer active in this match. You can watch or return to lobbies.');
+            $('#open-summary-btn').hide();
             $banner.show();
         } else {
+            $('#open-summary-btn').hide();
             $banner.hide();
         }
 
@@ -305,11 +409,19 @@ $(async function () {
             });
         });
 
+        const lastMoveView = lastMoveInfo
+            ? worldCellToView(lastMoveInfo.x, lastMoveInfo.y, perspectivePawn)
+            : null;
+
         for (let vy = 0; vy < BOARD_SIZE; vy++) {
             for (let vx = 0; vx < BOARD_SIZE; vx++) {
                 const $cell = cellElements[vy][vx];
                 $cell.empty();
                 $cell.toggleClass('legal-move', Boolean(game.is_my_turn) && legalMoveViewMap.has(`${vx},${vy}`));
+                $cell.toggleClass(
+                    'cell-last-move',
+                    Boolean(lastMoveView && lastMoveView.x === vx && lastMoveView.y === vy)
+                );
             }
         }
 
@@ -319,16 +431,25 @@ $(async function () {
 
             const viewPos = worldCellToView(player.x, player.y, perspectivePawn);
             const isTurnPawn = game.status === 'active' && game.current_turn_pawn === player.pawn;
-            const $pawn = $('<div>', {
-                class: `pawn-piece pawn-piece-${player.pawn.toLowerCase()}` + (isTurnPawn ? ' active-turn-pawn' : '')
-            }).text(player.pawn);
+            const justMoved = Boolean(movedPawnThisUpdate && movedPawnThisUpdate.pawn === player.pawn);
+            const classes = [`pawn-piece`, `pawn-piece-${player.pawn.toLowerCase()}`];
+            if (isTurnPawn) classes.push('active-turn-pawn');
+            if (justMoved) classes.push('pawn-just-moved');
+
+            const $pawn = $('<div>', { class: classes.join(' ') }).text(player.pawn);
             cellElements[viewPos.y][viewPos.x].append($pawn);
         });
 
         $board.find('.placed-wall').remove();
-        game.walls.forEach(function (wall) {
+        const totalWallsPlaced = game.walls.length;
+        game.walls.forEach(function (wall, index) {
             const viewWall = worldWallToView(wall.x, wall.y, wall.orientation, perspectivePawn);
-            const $wall = $('<div>', { class: 'placed-wall' });
+            const isLatestWall = index === totalWallsPlaced - 1 && !lastMoveInfo;
+            const classes = ['placed-wall'];
+            if (isLatestWall) classes.push('wall-latest');
+            if (wallAdded && index === totalWallsPlaced - 1) classes.push('wall-just-placed');
+
+            const $wall = $('<div>', { class: classes.join(' ') });
             if (viewWall.orientation === 'H') {
                 $wall.css({
                     gridRow: viewWall.y * 2 + 2,
@@ -343,6 +464,7 @@ $(async function () {
             $board.append($wall);
         });
 
+        const totalPlayerWalls = game.max_players === 4 ? 5 : 10;
         const $playersList = $('#players-list').empty();
         game.players.forEach(function (player) {
             const isSelf = Number(player.user_id) === Number(user.id);
@@ -379,11 +501,20 @@ $(async function () {
                 $('<div>', { class: 'player-meta' }).append($nameEl, $subEl)
             );
 
-            const $wallsBadge = $('<span>', { class: 'player-walls' }).text(
-                isKicked ? '0 walls' : `${player.walls_left} wall${player.walls_left === 1 ? '' : 's'}`
+            const wallsLeft = isKicked ? 0 : player.walls_left;
+            const $wallsCount = $('<span>', { class: 'player-walls-count' }).text(
+                `${wallsLeft}/${totalPlayerWalls}`
             );
+            const $top = $('<div>', { class: 'player-row-top' }).append($main, $wallsCount);
 
-            $row.append($main, $wallsBadge);
+            const $rack = $('<div>', { class: 'wall-rack', 'aria-hidden': 'true' });
+            for (let i = 0; i < totalPlayerWalls; i++) {
+                $('<span>', {
+                    class: `wall-pip ${i < wallsLeft ? 'available' : 'used'}`
+                }).appendTo($rack);
+            }
+
+            $row.append($top, $rack);
             $playersList.append($row);
         });
 
@@ -408,6 +539,10 @@ $(async function () {
 
         if (game.status === 'finished') {
             stopPolling();
+            if (!hasShownGameOverModal) {
+                hasShownGameOverModal = true;
+                openVictoryModal(game);
+            }
         }
     }
 
@@ -589,14 +724,34 @@ $(async function () {
         setActionMode(actionMode === 'wall-h' ? 'wall-v' : 'wall-h');
     });
 
+    $('#inspect-board-btn').on('click', function () {
+        $victoryModal.removeClass('is-open');
+    });
+
+    $('#open-summary-btn').on('click', function () {
+        if (gameState && gameState.status === 'finished') {
+            openVictoryModal(gameState);
+        }
+    });
+
+    $victoryModal.on('click', function (event) {
+        if (event.target === this) {
+            $victoryModal.removeClass('is-open');
+        }
+    });
+
     $(document).on('keydown', function (event) {
         if (event.ctrlKey || event.metaKey || event.altKey) {
+            return;
+        }
+        const key = event.key.toLowerCase();
+        if (key === 'escape' && $victoryModal.hasClass('is-open')) {
+            $victoryModal.removeClass('is-open');
             return;
         }
         if (!gameState || gameState.status !== 'active' || !gameState.is_my_turn) {
             return;
         }
-        const key = event.key.toLowerCase();
         if (key === 'm' || key === 'escape') {
             setActionMode('move');
         } else if (key === 'h' && canPlaceWallsNow()) {
