@@ -31,7 +31,7 @@ layout, the repository-root `.htaccess` forwards requests into `public/`.
 
 1. Copy `private/.env.example` to `private/.env` and set the database values.
 2. Change the school's registered return URL from the lobbies page to
-   `https://users.iee.ihu.gr/~athapoly/ADISE26_ATKON/api.php?__route=auth/callback`.
+   `https://users.iee.ihu.gr/~athapoly/ADISE26_ATKON/auth-callback.php`.
 3. Set `SCHOOL_CLIENT_ID`, `SCHOOL_CLIENT_SECRET`, and `SCHOOL_REDIRECT_URI` in
    `private/.env`. The redirect URI must exactly match the school application.
 4. Import `sql/schema.sql` into the database configured in `private/.env`.
@@ -44,7 +44,9 @@ For a database created from the previous schema, apply
 stable user ID and never stores school passwords or access tokens. The OAuth
 client secret belongs only in the untracked `private/.env`. Existing local
 accounts are never linked to school identities just because their usernames
-match.
+match. Use the clean `auth-callback.php` URL for the school app registration;
+the `api.php?__route=auth/callback` route is not suitable if the provider
+appends callback parameters with a second `?`.
 
 After pulling on the production server, restore Apache-readable permissions with:
 
