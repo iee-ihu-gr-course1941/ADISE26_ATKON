@@ -31,13 +31,14 @@ function resolveLockedActiveGame(mysqli $mysqli, int $userId, ?int $requestedGam
         throw new RuntimeException('This game is not active.', 409);
     }
 
-    $timedOut = applyTurnTimeoutsInTransaction($mysqli, $game, $players);
+    $botActed = applyBotTurnInTransaction($mysqli, $game, $players);
+    $timeoutChanged = $botActed ? false : applyTurnTimeoutsInTransaction($mysqli, $game, $players);
 
     return [
         'game' => $game,
         'players' => $players,
         'viewer_index' => $viewerIndex,
-        'timed_out' => $timedOut,
+        'commit_mutations' => $botActed || $timeoutChanged,
     ];
 }
 
@@ -68,8 +69,9 @@ function performPawnMove(mysqli $mysqli, int $userId, int $targetX, int $targetY
         $game = $context['game'];
         $players = $context['players'];
         $viewerIndex = $context['viewer_index'];
-        $timedOut = $context['timed_out'];
+        $timedOut = $context['commit_mutations'];
         $viewer = $players[$viewerIndex];
+        $recordStats = !isPracticeGamePlayers($players);
 
         if ($game['status'] !== 'active') {
             finalizeOrRollbackBeforeError($mysqli, $timedOut, $transactionOpen);
@@ -124,7 +126,9 @@ function performPawnMove(mysqli $mysqli, int $userId, int $targetX, int $targetY
             $game['status'] = 'finished';
             $game['winner_pawn'] = $myPawn;
 
-            incrementUserStat($mysqli, $userId, 'wins');
+            if ($recordStats) {
+                incrementUserStat($mysqli, $userId, 'wins');
+            }
 
             $loserIds = [];
             foreach ($players as $player) {
@@ -133,8 +137,10 @@ function performPawnMove(mysqli $mysqli, int $userId, int $targetX, int $targetY
                 }
             }
             sort($loserIds);
-            foreach ($loserIds as $loserId) {
-                incrementUserStat($mysqli, $loserId, 'losses');
+            if ($recordStats) {
+                foreach ($loserIds as $loserId) {
+                    incrementUserStat($mysqli, $loserId, 'losses');
+                }
             }
         } else {
             $nextPawn = getNextActiveTurnPawn($players, $myPawn);
@@ -184,7 +190,7 @@ function performWallPlacement(
         $game = $context['game'];
         $players = $context['players'];
         $viewerIndex = $context['viewer_index'];
-        $timedOut = $context['timed_out'];
+        $timedOut = $context['commit_mutations'];
         $viewer = $players[$viewerIndex];
 
         if ($game['status'] !== 'active') {
@@ -280,8 +286,9 @@ function performResign(mysqli $mysqli, int $userId, ?int $requestedGameId = null
         $game = $context['game'];
         $players = $context['players'];
         $viewerIndex = $context['viewer_index'];
-        $timedOut = $context['timed_out'];
+        $timedOut = $context['commit_mutations'];
         $viewer = $players[$viewerIndex];
+        $recordStats = !isPracticeGamePlayers($players);
 
         if ($game['status'] !== 'active') {
             finalizeOrRollbackBeforeError($mysqli, $timedOut, $transactionOpen);
@@ -308,7 +315,9 @@ function performResign(mysqli $mysqli, int $userId, ?int $requestedGameId = null
         $kickStmt->execute();
         $kickStmt->close();
 
-        incrementUserStat($mysqli, $userId, 'losses');
+        if ($recordStats) {
+            incrementUserStat($mysqli, $userId, 'losses');
+        }
         clearKickVotesForPawn($mysqli, $gameId, $myPawn);
 
         $remainingActive = getActivePlayersList($players);
@@ -328,7 +337,9 @@ function performResign(mysqli $mysqli, int $userId, ?int $requestedGameId = null
             $finishStmt->execute();
             $finishStmt->close();
 
-            incrementUserStat($mysqli, (int) $winner['user_id'], 'wins');
+            if ($recordStats) {
+                incrementUserStat($mysqli, (int) $winner['user_id'], 'wins');
+            }
         } elseif (count($remainingActive) === 0) {
             $game['status'] = 'finished';
             $game['winner_pawn'] = null;

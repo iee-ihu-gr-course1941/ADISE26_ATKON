@@ -200,6 +200,13 @@ body {
     transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
+.practice-match-note {
+    margin: -8px 0 14px;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    text-align: center;
+}
+
 .turn-bar.is-my-turn {
     border-color: var(--accent);
     box-shadow: 0 0 0 1px rgba(212, 155, 84, 0.32), 0 10px 28px rgba(0, 0, 0, 0.4);

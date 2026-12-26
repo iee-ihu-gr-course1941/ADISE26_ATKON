@@ -42,13 +42,15 @@ layout, the repository-root `.htaccess` forwards requests into `public/`.
 
 For a database created from a previous schema, apply the pending SQL files under
 `sql/migrations/` in order (`002_school_auth.sql`, `003_game_wall_slots.sql`,
-`004_turn_timer.sql`). Student sign-in stores the school's
+`004_turn_timer.sql`, `005_bot_players.sql`). Student sign-in stores the school's
 stable user ID and never stores school passwords or access tokens. The OAuth
 client secret belongs only in the untracked `private/.env`. Existing local
 accounts are never linked to school identities just because their usernames
 match. Use the clean `auth-callback.php` URL for the school app registration;
 the `api.php?__route=auth/callback` route is not suitable if the provider
 appends callback parameters with a second `?`.
+
+Run the deterministic bot decision checks with `php tests/bot_engine_test.php`.
 
 After pulling on the production server, restore Apache-readable permissions with:
 

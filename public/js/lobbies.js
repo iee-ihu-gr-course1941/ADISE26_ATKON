@@ -122,15 +122,35 @@ $(async function () {
         const $members = $('<ul>', { class: 'lobby-members' });
         lobby.players.forEach(function (player) {
             const pawnClass = `pawn-swatch-${player.pawn.toLowerCase()}`;
-            $members.append(
-                $('<li>').append(
-                    $('<span>', {
-                        class: `pawn-swatch ${pawnClass}`,
-                        'aria-hidden': 'true'
-                    }),
-                    $('<span>').text(`${player.username} — ${player.colour}`)
-                )
+            const $row = $('<li>').append(
+                $('<span>', {
+                    class: `pawn-swatch ${pawnClass}`,
+                    'aria-hidden': 'true'
+                }),
+                $('<span>').text(`${player.username} — ${player.colour}`)
             );
+
+            if (isHost && lobby.status === 'lobby' && player.player_type === 'bot') {
+                const $difficulty = $('<select>', {
+                    class: 'bot-difficulty-select',
+                    'data-pawn': player.pawn,
+                    'aria-label': `Difficulty for ${player.username}`
+                }).append(
+                    $('<option>', { value: 'easy' }).text('Easy'),
+                    $('<option>', { value: 'normal' }).text('Normal'),
+                    $('<option>', { value: 'hard' }).text('Hard')
+                ).val(player.bot_difficulty || 'normal');
+                $row.append(
+                    $difficulty,
+                    $('<button>', {
+                        type: 'button',
+                        class: 'remove-bot-btn',
+                        'data-pawn': player.pawn
+                    }).text('Remove')
+                );
+            }
+
+            $members.append($row);
         });
 
         $info.append(
@@ -149,6 +169,23 @@ $(async function () {
         );
 
         if (lobby.status === 'lobby' && isHost) {
+            if (Number(lobby.available_slots) > 0) {
+                $info.append(
+                    $('<div>', { class: 'bot-controls' }).append(
+                        $('<label>', { for: 'add-bot-difficulty' }).text('Bot difficulty'),
+                        $('<select>', { id: 'add-bot-difficulty' }).append(
+                            $('<option>', { value: 'easy' }).text('Easy'),
+                            $('<option>', { value: 'normal', selected: true }).text('Normal'),
+                            $('<option>', { value: 'hard' }).text('Hard')
+                        ),
+                        $('<button>', {
+                            type: 'button',
+                            id: 'add-bot-btn'
+                        }).text('Add Bot')
+                    )
+                );
+            }
+
             const canStart = Number(lobby.player_count) >= Number(lobby.max_players);
             $info.append(
                 $('<button>', {
@@ -179,6 +216,54 @@ $(async function () {
 
         $info.show();
     }
+
+    async function manageBot(details, $button) {
+        $button.prop('disabled', true);
+        $('#current-lobby-error').text('');
+
+        try {
+            const response = await fetch('../api.php?__route=lobbies/bots', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(details)
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || 'Failed to update bot settings.');
+            }
+            await searchLobbies(false);
+        } catch (err) {
+            console.error('Lobby bot update failed:', err);
+            $('#current-lobby-error').text(err.message || 'Failed to update bot settings.');
+            $button.prop('disabled', false);
+        }
+    }
+
+    $('#current-lobby-info').on('click', '#add-bot-btn', function () {
+        manageBot(
+            { action: 'add', difficulty: $('#add-bot-difficulty').val() },
+            $(this)
+        );
+    });
+
+    $('#current-lobby-info').on('click', '.remove-bot-btn', function () {
+        manageBot(
+            { action: 'remove', pawn: $(this).data('pawn') },
+            $(this)
+        );
+    });
+
+    $('#current-lobby-info').on('change', '.bot-difficulty-select', function () {
+        manageBot(
+            {
+                action: 'difficulty',
+                pawn: $(this).data('pawn'),
+                difficulty: $(this).val()
+            },
+            $(this)
+        );
+    });
 
     $('#create-lobby-form').on('submit', async function (event) {
         event.preventDefault();

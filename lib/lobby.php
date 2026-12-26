@@ -6,3 +6,4 @@ require_once __DIR__ . '/lobby/lobbyJoining.php';
 require_once __DIR__ . '/lobby/lobbyLeaving.php';
 require_once __DIR__ . '/lobby/lobbyStarting.php';
 require_once __DIR__ . '/lobby/lobbyQueries.php';
+require_once __DIR__ . '/lobby/lobbyBots.php';

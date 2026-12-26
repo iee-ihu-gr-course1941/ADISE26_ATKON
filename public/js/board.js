@@ -216,6 +216,7 @@ $(async function () {
     function getStateSignature(game) {
         return JSON.stringify({
             status: game.status,
+            isPractice: game.is_practice,
             turn: game.current_turn_pawn,
             winner: game.winner_pawn,
             myPawn: game.my_pawn,
@@ -365,6 +366,7 @@ $(async function () {
         prevWasMyTurn = Boolean(game.is_my_turn);
 
         $('#room-code-badge').text(`Room ${game.room_code}`);
+        $('#practice-match-note').toggle(Boolean(game.is_practice));
 
         if (game.my_pawn) {
             $boardWrapper.attr('data-my-pawn', game.my_pawn.toLowerCase());

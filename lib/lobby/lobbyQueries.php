@@ -15,7 +15,7 @@ function getUserLobby(mysqli $mysqli, int $userId): ?array {
             g.max_players,
             g.is_public,
             g.status,
-            COUNT(members.user_id) AS player_count
+            COUNT(members.id) AS player_count
          FROM games g
          INNER JOIN users host ON host.id = g.host_user_id
          INNER JOIN game_players membership
@@ -39,9 +39,13 @@ function getUserLobby(mysqli $mysqli, int $userId): ?array {
     }
 
     $playersStmt = $mysqli->prepare(
-        "SELECT u.username, gp.pawn
+        "SELECT
+            COALESCE(u.username, gp.bot_name) AS username,
+            gp.pawn,
+            gp.player_type,
+            gp.bot_difficulty
          FROM game_players gp
-         INNER JOIN users u ON u.id = gp.user_id
+         LEFT JOIN users u ON u.id = gp.user_id
          WHERE gp.game_id = ? AND gp.status = 'active'
          ORDER BY gp.turn_order"
     );
@@ -56,6 +60,8 @@ function getUserLobby(mysqli $mysqli, int $userId): ?array {
             'username' => $player['username'],
             'pawn' => $player['pawn'],
             'colour' => getLobbyColourName($player['pawn']),
+            'player_type' => $player['player_type'],
+            'bot_difficulty' => $player['bot_difficulty'],
         ];
     }
 

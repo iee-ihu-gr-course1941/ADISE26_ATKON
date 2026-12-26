@@ -3,6 +3,7 @@
 require_once __DIR__ . '/gameRules.php';
 require_once __DIR__ . '/../updateLegalWalls.php';
 require_once __DIR__ . '/../lobby/lobbyAssignColours.php';
+require_once __DIR__ . '/botEngine.php';
 
 const QUORIDOR_TURN_SECONDS = 30;
 const QUORIDOR_MAX_MISSED_TURNS = 2;
@@ -40,7 +41,9 @@ function fetchGamePlayers(mysqli $mysqli, int $gameId, bool $forUpdate = false):
     $sql = 'SELECT
                 gp.id,
                 gp.user_id,
-                u.username,
+                COALESCE(u.username, gp.bot_name) AS username,
+                gp.player_type,
+                gp.bot_difficulty,
                 gp.pawn,
                 gp.x,
                 gp.y,
@@ -49,7 +52,7 @@ function fetchGamePlayers(mysqli $mysqli, int $gameId, bool $forUpdate = false):
                 gp.missed_turns,
                 gp.turn_order
             FROM game_players gp
-            INNER JOIN users u ON u.id = gp.user_id
+            LEFT JOIN users u ON u.id = gp.user_id
             WHERE gp.game_id = ?
             ORDER BY gp.turn_order ASC';
 
@@ -66,8 +69,10 @@ function fetchGamePlayers(mysqli $mysqli, int $gameId, bool $forUpdate = false):
     while ($row = $result->fetch_assoc()) {
         $players[] = [
             'id' => (int) $row['id'],
-            'user_id' => (int) $row['user_id'],
+            'user_id' => $row['user_id'] === null ? null : (int) $row['user_id'],
             'username' => $row['username'],
+            'player_type' => $row['player_type'],
+            'bot_difficulty' => $row['bot_difficulty'],
             'pawn' => $row['pawn'],
             'x' => (int) $row['x'],
             'y' => (int) $row['y'],
@@ -195,6 +200,7 @@ function applyTurnTimeoutsInTransaction(mysqli $mysqli, array &$game, array &$pl
         return false;
     }
 
+    $recordStats = !isPracticeGamePlayers($players);
     $gameId = (int) $game['id'];
     $changed = false;
     $needsWallUpdate = false;
@@ -226,7 +232,9 @@ function applyTurnTimeoutsInTransaction(mysqli $mysqli, array &$game, array &$pl
                 $finishStmt->bind_param('sii', $winner['pawn'], $turnStartedTs, $gameId);
                 $finishStmt->execute();
                 $finishStmt->close();
-                incrementUserStat($mysqli, (int) $winner['user_id'], 'wins');
+                if ($recordStats) {
+                    incrementUserStat($mysqli, (int) $winner['user_id'], 'wins');
+                }
                 break;
             }
 
@@ -248,6 +256,11 @@ function applyTurnTimeoutsInTransaction(mysqli $mysqli, array &$game, array &$pl
             continue;
         }
 
+        if (($players[$currentIndex]['player_type'] ?? 'human') === 'bot') {
+            applyBotTurnInTransaction($mysqli, $game, $players);
+            return true;
+        }
+
         $players[$currentIndex]['missed_turns'] = (int) $players[$currentIndex]['missed_turns'] + 1;
         $missedTurns = $players[$currentIndex]['missed_turns'];
 
@@ -264,7 +277,9 @@ function applyTurnTimeoutsInTransaction(mysqli $mysqli, array &$game, array &$pl
             $kickStmt->execute();
             $kickStmt->close();
 
-            incrementUserStat($mysqli, (int) $players[$currentIndex]['user_id'], 'losses');
+            if ($recordStats) {
+                incrementUserStat($mysqli, (int) $players[$currentIndex]['user_id'], 'losses');
+            }
             clearKickVotesForPawn($mysqli, $gameId, $currentPawn);
 
             $remainingActive = getActivePlayersList($players);
@@ -282,7 +297,9 @@ function applyTurnTimeoutsInTransaction(mysqli $mysqli, array &$game, array &$pl
                 $finishStmt->execute();
                 $finishStmt->close();
 
-                incrementUserStat($mysqli, (int) $winner['user_id'], 'wins');
+                if ($recordStats) {
+                    incrementUserStat($mysqli, (int) $winner['user_id'], 'wins');
+                }
                 break;
             }
 
@@ -355,8 +372,9 @@ function buildGameStatePayload(
         }
 
         $formattedPlayers[] = [
-            'user_id' => (int) $player['user_id'],
+            'user_id' => $player['user_id'] === null ? null : (int) $player['user_id'],
             'username' => $player['username'],
+            'is_bot' => ($player['player_type'] ?? 'human') === 'bot',
             'pawn' => $player['pawn'],
             'colour' => getLobbyColourName($player['pawn']),
             'x' => (int) $player['x'],
@@ -408,6 +426,7 @@ function buildGameStatePayload(
         'max_players' => (int) $game['max_players'],
         'is_public' => (bool) $game['is_public'],
         'status' => $game['status'],
+        'is_practice' => isPracticeGamePlayers($players),
         'current_turn_pawn' => $game['current_turn_pawn'],
         'winner_pawn' => $game['winner_pawn'],
         'turn_duration_seconds' => QUORIDOR_TURN_SECONDS,
@@ -441,10 +460,11 @@ function getGameStateForUser(mysqli $mysqli, int $userId, ?int $requestedGameId 
         throw new RuntimeException('Game is not active.', 404);
     }
 
-    if (
-        $game['status'] === 'active'
-        && ((int) $game['now_ts'] - (int) $game['turn_started_ts']) >= QUORIDOR_TURN_SECONDS
-    ) {
+    $players = fetchGamePlayers($mysqli, $gameId, false);
+    $botTurn = isBotTurn($players, $game['current_turn_pawn']);
+    $turnExpired = ((int) $game['now_ts'] - (int) $game['turn_started_ts']) >= QUORIDOR_TURN_SECONDS;
+
+    if ($game['status'] === 'active' && ($botTurn || $turnExpired)) {
         $mysqli->begin_transaction();
         try {
             $lockedGame = fetchGameRow($mysqli, $gameId, true);
@@ -452,7 +472,10 @@ function getGameStateForUser(mysqli $mysqli, int $userId, ?int $requestedGameId 
                 throw new RuntimeException('Game not found.', 404);
             }
             $lockedPlayers = fetchGamePlayers($mysqli, $gameId, true);
-            applyTurnTimeoutsInTransaction($mysqli, $lockedGame, $lockedPlayers);
+            $botActed = applyBotTurnInTransaction($mysqli, $lockedGame, $lockedPlayers);
+            if (!$botActed) {
+                applyTurnTimeoutsInTransaction($mysqli, $lockedGame, $lockedPlayers);
+            }
             $mysqli->commit();
             $game = $lockedGame;
             $players = $lockedPlayers;
@@ -460,8 +483,6 @@ function getGameStateForUser(mysqli $mysqli, int $userId, ?int $requestedGameId 
             $mysqli->rollback();
             throw $e;
         }
-    } else {
-        $players = fetchGamePlayers($mysqli, $gameId, false);
     }
 
     $walls = fetchGameWalls($mysqli, $gameId);

@@ -226,12 +226,65 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
     padding: 9px 12px;
     border-radius: 8px;
     background-color: var(--bg-input);
     border: 1px solid var(--border-subtle);
     font-size: 0.88rem;
     color: var(--text-primary);
+}
+
+.lobby-members li > span:not(.pawn-swatch) {
+    flex: 1;
+}
+
+.bot-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background-color: var(--bg-input);
+}
+
+.bot-controls label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.bot-controls select,
+.bot-difficulty-select {
+    min-width: 90px;
+    padding: 7px 9px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    background-color: var(--bg-input);
+    color: var(--text-primary);
+    font: inherit;
+}
+
+#add-bot-btn,
+.remove-bot-btn {
+    padding: 8px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 7px;
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+
+#add-bot-btn:hover:not(:disabled),
+.remove-bot-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+}
+
+#add-bot-btn:disabled,
+.remove-bot-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 .pawn-swatch {

@@ -84,7 +84,10 @@ CREATE TABLE `game_kick_votes` (
 CREATE TABLE `game_players` (
   `id` int(11) NOT NULL,
   `game_id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `player_type` enum('human','bot') NOT NULL DEFAULT 'human',
+  `bot_name` varchar(50) DEFAULT NULL,
+  `bot_difficulty` enum('easy','normal','hard') DEFAULT NULL,
   `pawn` enum('R','B','G','Y') NOT NULL,
   `x` tinyint(1) NOT NULL,
   `y` tinyint(1) NOT NULL,
@@ -345,7 +348,8 @@ ALTER TABLE `game_players`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `unique_game_pawn` (`game_id`,`pawn`),
   ADD UNIQUE KEY `unique_game_user` (`game_id`,`user_id`),
-  ADD KEY `user_id` (`user_id`);
+  ADD KEY `user_id` (`user_id`),
+  ADD KEY `idx_game_players_type` (`game_id`,`player_type`);
 
 --
 -- Ευρετήρια για πίνακα `game_walls`

@@ -40,23 +40,21 @@ function leaveLobby(mysqli $mysqli, int $userId): array {
         $gameId = (int) $membership['id'];
         $hostUserId = (int) $membership['host_user_id'];
         $playersStmt = $mysqli->prepare(
-            "SELECT id, user_id
+            "SELECT user_id
              FROM game_players
              WHERE game_id = ? AND status = 'active'
-             ORDER BY id
+               AND player_type = 'human' AND user_id IS NOT NULL AND user_id <> ?
+             ORDER BY turn_order
              FOR UPDATE"
         );
-        $playersStmt->bind_param('i', $gameId);
+        $playersStmt->bind_param('ii', $gameId, $userId);
         $playersStmt->execute();
         $playersResult = $playersStmt->get_result();
         $remainingPlayers = [];
         while ($player = $playersResult->fetch_assoc()) {
-            if ((int) $player['user_id'] !== $userId) {
-                $remainingPlayers[] = [
-                    'id' => (int) $player['id'],
-                    'user_id' => (int) $player['user_id'],
-                ];
-            }
+            $remainingPlayers[] = [
+                'user_id' => (int) $player['user_id'],
+            ];
         }
         $playersStmt->close();
 
