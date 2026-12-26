@@ -7,12 +7,6 @@ $(async function () {
     const BOARD_SIZE = 9;
     const WALL_GRID_SIZE = 8;
     const POLL_INTERVAL_MS = 1500;
-    const GOAL_INFO = {
-        R: { edge: 'bottom', label: 'Reach bottom row' },
-        B: { edge: 'top', label: 'Reach top row' },
-        G: { edge: 'right', label: 'Reach right column' },
-        Y: { edge: 'left', label: 'Reach left column' }
-    };
 
     const $board = $('#quoridor-board');
     const $boardWrapper = $('#board-wrapper');
@@ -23,8 +17,8 @@ $(async function () {
     let gameState = null;
     let actionMode = 'move';
     let hoverWall = null;
-    let legalMoveSet = new Set();
-    let legalWallSet = new Set();
+    let legalMoveViewMap = new Map();
+    let legalWallViewMap = new Map();
     let lastRenderSignature = '';
     let pollTimer = null;
     let countdownTimer = null;
@@ -38,22 +32,49 @@ $(async function () {
 
     const cellElements = [];
 
+    function worldCellToView(x, y, perspectivePawn) {
+        switch (perspectivePawn) {
+            case 'R':
+                return { x: BOARD_SIZE - 1 - x, y: BOARD_SIZE - 1 - y };
+            case 'G':
+                return { x: y, y: BOARD_SIZE - 1 - x };
+            case 'Y':
+                return { x: BOARD_SIZE - 1 - y, y: x };
+            default:
+                return { x, y };
+        }
+    }
+
+    function worldWallToView(x, y, orientation, perspectivePawn) {
+        const flipOri = orientation === 'H' ? 'V' : 'H';
+        switch (perspectivePawn) {
+            case 'R':
+                return { x: WALL_GRID_SIZE - 1 - x, y: WALL_GRID_SIZE - 1 - y, orientation };
+            case 'G':
+                return { x: y, y: WALL_GRID_SIZE - 1 - x, orientation: flipOri };
+            case 'Y':
+                return { x: WALL_GRID_SIZE - 1 - y, y: x, orientation: flipOri };
+            default:
+                return { x, y, orientation };
+        }
+    }
+
     function buildBoardGrid() {
         $board.empty();
-        for (let y = 0; y < BOARD_SIZE; y++) {
-            cellElements[y] = [];
-            for (let x = 0; x < BOARD_SIZE; x++) {
+        for (let vy = 0; vy < BOARD_SIZE; vy++) {
+            cellElements[vy] = [];
+            for (let vx = 0; vx < BOARD_SIZE; vx++) {
                 const $cell = $('<div>', {
                     class: 'board-cell',
-                    'data-x': x,
-                    'data-y': y,
+                    'data-vx': vx,
+                    'data-vy': vy,
                     role: 'gridcell'
                 }).css({
-                    gridColumn: x * 2 + 1,
-                    gridRow: y * 2 + 1
+                    gridColumn: vx * 2 + 1,
+                    gridRow: vy * 2 + 1
                 });
                 $board.append($cell);
-                cellElements[y][x] = $cell;
+                cellElements[vy][vx] = $cell;
             }
         }
     }
@@ -104,7 +125,7 @@ $(async function () {
         }
 
         const key = `${hoverWall.x},${hoverWall.y},${orientation}`;
-        const isLegal = legalWallSet.has(key);
+        const isLegal = legalWallViewMap.has(key);
         const $preview = $('<div>', {
             class: `wall-preview ${isLegal ? 'valid' : 'invalid'}`
         });
@@ -131,14 +152,14 @@ $(async function () {
             return;
         }
 
-        for (let y = 0; y < WALL_GRID_SIZE; y++) {
-            for (let x = 0; x < WALL_GRID_SIZE; x++) {
-                if (!legalWallSet.has(`${x},${y},${orientation}`)) {
+        for (let vy = 0; vy < WALL_GRID_SIZE; vy++) {
+            for (let vx = 0; vx < WALL_GRID_SIZE; vx++) {
+                if (!legalWallViewMap.has(`${vx},${vy},${orientation}`)) {
                     continue;
                 }
                 const $dot = $('<div>', { class: 'wall-anchor-dot' }).css({
-                    gridColumn: x * 2 + 2,
-                    gridRow: y * 2 + 2
+                    gridColumn: vx * 2 + 2,
+                    gridRow: vy * 2 + 2
                 });
                 $board.append($dot);
             }
@@ -211,17 +232,18 @@ $(async function () {
         }
         lastRenderSignature = signature;
 
+        const perspectivePawn = game.my_pawn || 'B';
+
         $('#room-code-badge').text(`Room ${game.room_code}`);
 
-        const myGoal = GOAL_INFO[game.my_pawn];
-        if (myGoal) {
-            $boardWrapper.attr('data-goal-edge', myGoal.edge);
+        if (game.my_pawn) {
+            $boardWrapper.attr('data-my-pawn', game.my_pawn.toLowerCase());
             const me = game.players.find(p => p.pawn === game.my_pawn);
             $('#goal-hint').text(
-                me ? `${me.colour} Pawn • ${myGoal.label} • ${me.walls_left} walls left` : myGoal.label
+                me ? `${me.colour} Pawn • Reach top row • ${me.walls_left} walls left` : 'Reach top row'
             );
         } else {
-            $boardWrapper.removeAttr('data-goal-edge');
+            $boardWrapper.removeAttr('data-my-pawn');
             $('#goal-hint').text('');
         }
 
@@ -267,14 +289,27 @@ $(async function () {
             $banner.hide();
         }
 
-        legalMoveSet = new Set(game.legal_moves.map(m => `${m.x},${m.y}`));
-        legalWallSet = new Set(game.legal_walls.map(w => `${w.x},${w.y},${w.orientation}`));
+        legalMoveViewMap = new Map();
+        game.legal_moves.forEach(function (move) {
+            const viewPos = worldCellToView(move.x, move.y, perspectivePawn);
+            legalMoveViewMap.set(`${viewPos.x},${viewPos.y}`, { x: move.x, y: move.y });
+        });
 
-        for (let y = 0; y < BOARD_SIZE; y++) {
-            for (let x = 0; x < BOARD_SIZE; x++) {
-                const $cell = cellElements[y][x];
+        legalWallViewMap = new Map();
+        game.legal_walls.forEach(function (wall) {
+            const viewWall = worldWallToView(wall.x, wall.y, wall.orientation, perspectivePawn);
+            legalWallViewMap.set(`${viewWall.x},${viewWall.y},${viewWall.orientation}`, {
+                x: wall.x,
+                y: wall.y,
+                orientation: wall.orientation
+            });
+        });
+
+        for (let vy = 0; vy < BOARD_SIZE; vy++) {
+            for (let vx = 0; vx < BOARD_SIZE; vx++) {
+                const $cell = cellElements[vy][vx];
                 $cell.empty();
-                $cell.toggleClass('legal-move', Boolean(game.is_my_turn) && legalMoveSet.has(`${x},${y}`));
+                $cell.toggleClass('legal-move', Boolean(game.is_my_turn) && legalMoveViewMap.has(`${vx},${vy}`));
             }
         }
 
@@ -282,25 +317,27 @@ $(async function () {
             if (player.status !== 'active') return;
             if (player.y < 0 || player.y >= BOARD_SIZE || player.x < 0 || player.x >= BOARD_SIZE) return;
 
+            const viewPos = worldCellToView(player.x, player.y, perspectivePawn);
             const isTurnPawn = game.status === 'active' && game.current_turn_pawn === player.pawn;
             const $pawn = $('<div>', {
                 class: `pawn-piece pawn-piece-${player.pawn.toLowerCase()}` + (isTurnPawn ? ' active-turn-pawn' : '')
             }).text(player.pawn);
-            cellElements[player.y][player.x].append($pawn);
+            cellElements[viewPos.y][viewPos.x].append($pawn);
         });
 
         $board.find('.placed-wall').remove();
         game.walls.forEach(function (wall) {
+            const viewWall = worldWallToView(wall.x, wall.y, wall.orientation, perspectivePawn);
             const $wall = $('<div>', { class: 'placed-wall' });
-            if (wall.orientation === 'H') {
+            if (viewWall.orientation === 'H') {
                 $wall.css({
-                    gridRow: wall.y * 2 + 2,
-                    gridColumn: `${wall.x * 2 + 1} / span 3`
+                    gridRow: viewWall.y * 2 + 2,
+                    gridColumn: `${viewWall.x * 2 + 1} / span 3`
                 });
             } else {
                 $wall.css({
-                    gridColumn: wall.x * 2 + 2,
-                    gridRow: `${wall.y * 2 + 1} / span 3`
+                    gridColumn: viewWall.x * 2 + 2,
+                    gridRow: `${viewWall.y * 2 + 1} / span 3`
                 });
             }
             $board.append($wall);
@@ -452,7 +489,6 @@ $(async function () {
         isSubmitting = true;
         $error.text('');
         const body = Object.assign({ game_id: currentGameId }, payload);
-
         let shouldRefresh = false;
 
         try {
@@ -494,13 +530,14 @@ $(async function () {
             return;
         }
 
-        const x = Number($(this).data('x'));
-        const y = Number($(this).data('y'));
-        if (!legalMoveSet.has(`${x},${y}`)) {
+        const vx = Number($(this).data('vx'));
+        const vy = Number($(this).data('vy'));
+        const worldMove = legalMoveViewMap.get(`${vx},${vy}`);
+        if (!worldMove) {
             return;
         }
 
-        submitGameAction('game/move', { x, y });
+        submitGameAction('game/move', { x: worldMove.x, y: worldMove.y });
     });
 
     $board.on('mousemove', function (event) {
@@ -531,15 +568,16 @@ $(async function () {
         const slot = computeWallSlotFromPointer(event.clientX, event.clientY);
         if (!slot) return;
 
-        if (!legalWallSet.has(`${slot.x},${slot.y},${orientation}`)) {
+        const worldWall = legalWallViewMap.get(`${slot.x},${slot.y},${orientation}`);
+        if (!worldWall) {
             $error.text('Cannot place a wall there.');
             return;
         }
 
         submitGameAction('game/wall', {
-            x: slot.x,
-            y: slot.y,
-            orientation
+            x: worldWall.x,
+            y: worldWall.y,
+            orientation: worldWall.orientation
         });
     });
 
