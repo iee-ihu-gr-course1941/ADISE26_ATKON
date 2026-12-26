@@ -14,6 +14,8 @@ $(async function () {
     const $error = $('#board-error');
     const $resignBtn = $('#resign-btn');
     const $victoryModal = $('#victory-modal');
+    const $rulesModal = $('#rules-modal');
+    const $soundToggleBtn = $('#sound-toggle-btn');
 
     let currentGameId = null;
     let gameState = null;
@@ -24,6 +26,8 @@ $(async function () {
     let lastRenderSignature = '';
     let prevPositions = new Map();
     let prevWallCount = null;
+    let prevStatus = null;
+    let prevWasMyTurn = null;
     let lastMoveInfo = null;
     let hasShownGameOverModal = false;
     let pollTimer = null;
@@ -307,7 +311,8 @@ $(async function () {
         lastRenderSignature = signature;
 
         const perspectivePawn = game.my_pawn || 'B';
-        const wallAdded = prevWallCount !== null && game.walls.length > prevWallCount;
+        const isInitialRender = prevWallCount === null;
+        const wallAdded = !isInitialRender && game.walls.length > prevWallCount;
         let movedPawnThisUpdate = null;
 
         if (prevPositions.size > 0) {
@@ -326,6 +331,28 @@ $(async function () {
             lastMoveInfo = movedPawnThisUpdate;
         }
 
+        if (!isInitialRender && window.QuoridorSound) {
+            if (game.status === 'finished' && prevStatus === 'active') {
+                if (game.winner_pawn && game.winner_pawn === game.my_pawn) {
+                    window.QuoridorSound.playVictory();
+                } else {
+                    window.QuoridorSound.playDefeat();
+                }
+            } else if (wallAdded) {
+                window.QuoridorSound.playWall();
+            } else if (movedPawnThisUpdate) {
+                window.QuoridorSound.playMove();
+            }
+
+            if (game.status === 'active' && game.is_my_turn && prevWasMyTurn === false) {
+                setTimeout(function () {
+                    if (window.QuoridorSound) {
+                        window.QuoridorSound.playYourTurn();
+                    }
+                }, 140);
+            }
+        }
+
         const nextPositions = new Map();
         game.players.forEach(function (player) {
             if (player.status === 'active') {
@@ -334,6 +361,8 @@ $(async function () {
         });
         prevPositions = nextPositions;
         prevWallCount = game.walls.length;
+        prevStatus = game.status;
+        prevWasMyTurn = Boolean(game.is_my_turn);
 
         $('#room-code-badge').text(`Room ${game.room_code}`);
 
@@ -724,6 +753,34 @@ $(async function () {
         setActionMode(actionMode === 'wall-h' ? 'wall-v' : 'wall-h');
     });
 
+    function syncSoundToggleUi() {
+        const isMuted = window.QuoridorSound ? window.QuoridorSound.isMuted() : true;
+        $soundToggleBtn
+            .toggleClass('is-muted', isMuted)
+            .attr('aria-pressed', isMuted ? 'true' : 'false');
+        $('#sound-toggle-label').text(isMuted ? 'Muted' : 'Sound');
+    }
+
+    $soundToggleBtn.on('click', function () {
+        if (!window.QuoridorSound) return;
+        window.QuoridorSound.toggleMute();
+        syncSoundToggleUi();
+    });
+
+    $('#rules-btn').on('click', function () {
+        $rulesModal.addClass('is-open');
+    });
+
+    $('#rules-close-btn, #rules-ok-btn').on('click', function () {
+        $rulesModal.removeClass('is-open');
+    });
+
+    $rulesModal.on('click', function (event) {
+        if (event.target === this) {
+            $rulesModal.removeClass('is-open');
+        }
+    });
+
     $('#inspect-board-btn').on('click', function () {
         $victoryModal.removeClass('is-open');
     });
@@ -745,6 +802,10 @@ $(async function () {
             return;
         }
         const key = event.key.toLowerCase();
+        if (key === 'escape' && $rulesModal.hasClass('is-open')) {
+            $rulesModal.removeClass('is-open');
+            return;
+        }
         if (key === 'escape' && $victoryModal.hasClass('is-open')) {
             $victoryModal.removeClass('is-open');
             return;
@@ -779,6 +840,7 @@ $(async function () {
 
     $(window).on('beforeunload', stopPolling);
 
+    syncSoundToggleUi();
     buildBoardGrid();
     await fetchGameState(false);
     if (gameState && gameState.status !== 'finished') {

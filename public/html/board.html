@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/board.css?v=20261226c">
+    <link rel="stylesheet" href="../css/board.css?v=20261226d">
     <script src="https://code.jquery.com/jquery-4.1.0.min.js" integrity="sha256-hjRvPkFLO1JGZFMXGrzdpG6TlsHDyjp4PQeqLWRcMzk=" crossorigin="anonymous"></script>
 </head>
 <body style="display: none;">
@@ -19,6 +19,20 @@
 
         <nav class="header-nav">
             <span id="room-code-badge" class="room-badge"></span>
+            <button type="button" id="sound-toggle-btn" class="header-action-btn" aria-pressed="false" title="Toggle sound">
+                <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+                <span id="sound-toggle-label">Sound</span>
+            </button>
+            <button type="button" id="rules-btn" class="header-action-btn">Rules</button>
             <a href="lobbies.html" class="nav-link">Back to Lobbies</a>
         </nav>
     </header>
@@ -119,7 +133,42 @@
         </div>
     </div>
 
-    <script src="../js/authGuard.js?v=20261226c"></script>
-    <script src="../js/board.js?v=20261226c"></script>
+    <div id="rules-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+        <div class="rules-card">
+            <div class="rules-header">
+                <h2 id="rules-title">How to Play Quoridor</h2>
+                <button type="button" class="modal-close-btn" id="rules-close-btn" aria-label="Close rules">&times;</button>
+            </div>
+            <div class="rules-body">
+                <div class="rule-item">
+                    <h3>Objective</h3>
+                    <p>Be the first player to reach any square on the top row of your board. Each player sees their own pawn starting at the bottom.</p>
+                </div>
+                <div class="rule-item">
+                    <h3>On Your Turn</h3>
+                    <p>Choose one action: move your pawn one adjacent square (up, down, left, or right), or place a wall spanning two squares. Players start with <strong>10 walls</strong> in 1v1 and <strong>5 walls</strong> in 4-player FFA.</p>
+                </div>
+                <div class="rule-item">
+                    <h3>Jumping Pawns</h3>
+                    <p>When adjacent to another pawn with no wall between, you may jump straight over it. If a wall, board edge, or a third pawn blocks the landing square, you may sidestep diagonally instead.</p>
+                </div>
+                <div class="rule-item">
+                    <h3>Wall Placement</h3>
+                    <p>Walls cannot overlap, cross existing walls, or completely block any active player from reaching their goal row.</p>
+                </div>
+                <div class="rule-item">
+                    <h3>Turn Timer &amp; AFK</h3>
+                    <p>Each turn lasts <strong>30 seconds</strong>. Missing one turn passes play to the next player. Missing <strong>2 consecutive turns</strong> removes you from the match as a loss while placed walls remain on the board.</p>
+                </div>
+            </div>
+            <div class="rules-footer">
+                <button type="button" id="rules-ok-btn" class="modal-primary-btn">Got It</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/authGuard.js?v=20261226d"></script>
+    <script src="../js/soundEffects.js?v=20261226d"></script>
+    <script src="../js/board.js?v=20261226d"></script>
 </body>
 </html>

@@ -334,4 +334,26 @@ $(async function () {
             window.location.replace('../index.html');
         }
     });
+
+    const $rulesModal = $('#rules-modal');
+
+    $('#rules-btn').on('click', function () {
+        $rulesModal.addClass('is-open');
+    });
+
+    $('#rules-close-btn, #rules-ok-btn').on('click', function () {
+        $rulesModal.removeClass('is-open');
+    });
+
+    $rulesModal.on('click', function (event) {
+        if (event.target === this) {
+            $rulesModal.removeClass('is-open');
+        }
+    });
+
+    $(document).on('keydown', function (event) {
+        if (event.key === 'Escape' && $rulesModal.hasClass('is-open')) {
+            $rulesModal.removeClass('is-open');
+        }
+    });
 });

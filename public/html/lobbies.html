@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://code.jquery.com/jquery-4.1.0.min.js" integrity="sha256-hjRvPkFLO1JGZFMXGrzdpG6TlsHDyjp4PQeqLWRcMzk=" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="../css/lobbies.css">
+    <link rel="stylesheet" href="../css/lobbies.css?v=20261226d">
 </head>
 <body style="display: none;">
     <header class="site-header">
@@ -22,6 +22,7 @@
                 <span id="welcome-user"></span>
                 <span id="user-stats"></span>
             </div>
+            <button id="rules-btn" type="button" class="nav-link nav-btn">Rules</button>
             <a href="user.html" class="nav-link">Profile</a>
             <button id="logout-btn" type="button">Logout</button>
         </div>
@@ -74,7 +75,41 @@
         </section>
     </main>
 
-    <script src="../js/authGuard.js?v=20261224"></script>
-    <script src="../js/lobbies.js?v=20261224"></script>
+    <div id="rules-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+        <div class="rules-card">
+            <div class="rules-header">
+                <h2 id="rules-title">How to Play Quoridor</h2>
+                <button type="button" class="modal-close-btn" id="rules-close-btn" aria-label="Close rules">&times;</button>
+            </div>
+            <div class="rules-body">
+                <div class="rule-item">
+                    <h3>Objective</h3>
+                    <p>Be the first player to reach any square on the top row of your board. Each player sees their own pawn starting at the bottom.</p>
+                </div>
+                <div class="rule-item">
+                    <h3>On Your Turn</h3>
+                    <p>Choose one action: move your pawn one adjacent square (up, down, left, or right), or place a wall spanning two squares. Players start with <strong>10 walls</strong> in 1v1 and <strong>5 walls</strong> in 4-player FFA.</p>
+                </div>
+                <div class="rule-item">
+                    <h3>Jumping Pawns</h3>
+                    <p>When adjacent to another pawn with no wall between, you may jump straight over it. If a wall, board edge, or a third pawn blocks the landing square, you may sidestep diagonally instead.</p>
+                </div>
+                <div class="rule-item">
+                    <h3>Wall Placement</h3>
+                    <p>Walls cannot overlap, cross existing walls, or completely block any active player from reaching their goal row.</p>
+                </div>
+                <div class="rule-item">
+                    <h3>Turn Timer &amp; AFK</h3>
+                    <p>Each turn lasts <strong>30 seconds</strong>. Missing one turn passes play to the next player. Missing <strong>2 consecutive turns</strong> removes you from the match as a loss while placed walls remain on the board.</p>
+                </div>
+            </div>
+            <div class="rules-footer">
+                <button type="button" id="rules-ok-btn" class="modal-primary-btn">Got It</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/authGuard.js?v=20261226d"></script>
+    <script src="../js/lobbies.js?v=20261226d"></script>
 </body>
 </html>
