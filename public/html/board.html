@@ -6,11 +6,11 @@
     <title>Quoridor - Game Board</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/board.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/board.css?v=20261226">
     <script src="https://code.jquery.com/jquery-4.1.0.min.js" integrity="sha256-hjRvPkFLO1JGZFMXGrzdpG6TlsHDyjp4PQeqLWRcMzk=" crossorigin="anonymous"></script>
 </head>
-<body>
+<body style="display: none;">
     <header class="site-header">
         <div class="header-brand">
             <a href="lobbies.html" class="brand-logo">Quoridor</a>
@@ -18,15 +18,64 @@
         </div>
 
         <nav class="header-nav">
+            <span id="room-code-badge" class="room-badge"></span>
             <a href="lobbies.html" class="nav-link">Back to Lobbies</a>
         </nav>
     </header>
 
-    <main class="board-stage">
-        <section class="board-wrapper"></section>
+    <main class="arena-layout">
+        <section class="board-column">
+            <div class="turn-bar" id="turn-bar">
+                <div class="turn-indicator">
+                    <span id="turn-pawn-dot" class="pawn-swatch" aria-hidden="true"></span>
+                    <span id="turn-status-text">Loading match...</span>
+                </div>
+                <div class="timer-group">
+                    <span id="turn-timer-text" class="timer-value">--s</span>
+                    <div class="timer-track">
+                        <div id="turn-timer-fill" class="timer-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="match-banner" class="match-banner" style="display: none;">
+                <p id="match-banner-text"></p>
+                <a href="lobbies.html" class="banner-btn">Return to Lobbies</a>
+            </div>
+
+            <div class="board-wrapper" id="board-wrapper">
+                <div id="quoridor-board" class="quoridor-board" role="grid" aria-label="Quoridor 9 by 9 board"></div>
+            </div>
+
+            <p id="board-error" class="error-msg" role="alert"></p>
+        </section>
+
+        <aside class="game-sidebar">
+            <section class="sidebar-card">
+                <h2 class="card-title">Controls</h2>
+                <p id="goal-hint" class="goal-hint"></p>
+
+                <div class="mode-controls" role="group" aria-label="Action mode">
+                    <button type="button" id="mode-move-btn" class="mode-btn active" data-mode="move">Move Pawn</button>
+                    <button type="button" id="mode-wall-h-btn" class="mode-btn" data-mode="wall-h">Horizontal Wall</button>
+                    <button type="button" id="mode-wall-v-btn" class="mode-btn" data-mode="wall-v">Vertical Wall</button>
+                </div>
+
+                <p class="controls-tip">Keys: M for Move, H / V for Walls, R to Rotate</p>
+            </section>
+
+            <section class="sidebar-card">
+                <h2 class="card-title">Players</h2>
+                <ul id="players-list" class="players-list"></ul>
+            </section>
+
+            <section class="sidebar-card sidebar-actions">
+                <button type="button" id="resign-btn" class="resign-btn">Forfeit Match</button>
+            </section>
+        </aside>
     </main>
 
-    <script src="../js/authGuard.js?v=20261224"></script>
-    <script src="../js/board.js?v=20261224"></script>
+    <script src="../js/authGuard.js?v=20261226"></script>
+    <script src="../js/board.js?v=20261226"></script>
 </body>
 </html>
